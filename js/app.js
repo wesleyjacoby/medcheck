@@ -54,6 +54,22 @@ function remember(key) {
   try { localStorage.setItem(RECENT, JSON.stringify([key, ...recentKeys().filter((k) => k !== key)].slice(0, 4))); }
   catch { /* storage blocked: no recent list */ }
 }
+// No key clears the whole list.
+function forget(key) {
+  try { localStorage.setItem(RECENT, JSON.stringify(key ? recentKeys().filter((k) => k !== key) : [])); }
+  catch { /* storage blocked: nothing was stored */ }
+  renderList();
+}
+// A recent row swaps the arrow for a remove button.
+function recentRow(row, key, name) {
+  row.firstChild.lastChild.remove();
+  const button = textButton('', () => forget(key), 'remove');
+  button.append(icon('no'));
+  button.setAttribute('aria-label', `Remove ${name} from recent searches`);
+  row.classList.add('recent');
+  row.append(button);
+  return row;
+}
 
 function ingredientBlock(part) {
   return el('div', 'ing',
@@ -366,6 +382,7 @@ function renderList() {
   let items = [];
   let heading = '';
   let more = false;
+  let recent = false;
   if (query.length >= 2) {
     const found = search(data, query);
     more = found.length > SEARCH_LIMIT;
@@ -375,13 +392,15 @@ function renderList() {
   } else {
     items = recentKeys().map((key) => {
       const p = data.products.find((x) => productKey(x) === key);
-      return p ? productItem(p) : missingItem(...key.split('|'));
+      return recentRow(p ? productItem(p) : missingItem(...key.split('|')), key, key.split('|')[0]);
     });
+    recent = items.length > 0;
     heading = 'Recent searches';
   }
   $('listTitle').textContent = heading;
   $('listTitle').hidden = $('results').hidden = !items.length;
   $('more').hidden = !more;
+  $('clear').hidden = !recent;
   $('results').replaceChildren(...items);
 }
 
@@ -394,6 +413,7 @@ function start(loaded) {
 }
 
 $('q').addEventListener('input', renderList);
+$('clear').onclick = () => forget();
 $('shoot').onclick = () => (photoKey() ? $('camera').click() : open_('setup'));
 $('camera').onchange = () => {
   const [file] = $('camera').files;

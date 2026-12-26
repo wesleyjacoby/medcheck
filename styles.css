@@ -81,3 +81,7 @@ footer { margin-top:auto; padding-top:24px; color:var(--dim); font-size:13px; }
 .warn:empty { display:none; }
 .read { padding:14px 16px; margin-top:16px; }
 .text small.plain { font-weight:400; }
+.recent { display:flex; align-items:center; }
+.recent .item { flex:1; min-width:0; }
+.remove { flex:none; width:44px; height:44px; margin-right:-10px; display:grid; place-items:center; color:var(--dim); }
+#clear { display:block; margin:4px auto 0; }
