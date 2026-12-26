@@ -41,6 +41,7 @@ sold or marketed. Build our own design and code; copy nothing from that site.
 - docs/design/clean.html: current design mockup. Plain JS, no build step.
 Run locally: python3 -m http.server 8000, then http://localhost:8000
 Tests: node --test tests/*.test.mjs
+When app files change, raise VERSION in js/app.js and CACHE in sw.js together (shown in the footer).
 
 ## Data shape
 See data/sample.json; the logic is in js/rules.js, tests in tests/.

@@ -33,6 +33,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
+const VERSION = 9; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -412,6 +413,7 @@ function start(loaded) {
   show('search');
 }
 
+$('version').textContent = `Version ${VERSION}.`;
 $('q').addEventListener('input', renderList);
 $('clear').onclick = () => forget();
 $('shoot').onclick = () => (photoKey() ? $('camera').click() : open_('setup'));

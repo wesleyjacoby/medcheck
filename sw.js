@@ -1,5 +1,5 @@
 // Network first, cached copy when offline.
-const CACHE = 'medcheck-v8';
+const CACHE = 'medcheck-v9';
 const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/rules.js', 'js/vault.js', 'js/waits.js', 'js/store.js', 'js/photo.js', 'manifest.webmanifest', 'icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'data/sample.json',
   'fonts/atkinson-hyperlegible-next-latin.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext.woff2'];
 
@@ -20,7 +20,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const res = await fetch(e.request);
+      // Ask the server each time, or the browser may reuse an old copy for a while after an update.
+      const res = await fetch(e.request, { cache: 'no-cache' });
       if (res.ok) await cache.put(e.request, res.clone());
       return res;
     } catch {
