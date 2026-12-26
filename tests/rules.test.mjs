@@ -79,9 +79,9 @@ test('Table A1 draft rules are well formed and behave', async () => {
     productResult({ ingredients: ingredientsFromRules(rules) }, { route, ingredients: [id] }).status;
   const none = { ...table, entries: table.entries.map((e) => ({ ...e, reviewed: false })) };
   for (const id of ['omeprazole', 'enalapril', 'paracetamol']) assert.equal(get(none, id), 'ask', `unapproved ${id}`);
-  // As approved by the owner: acceptable and wait rules only. The rest still ask.
-  for (const [id, status] of [['omeprazole', 'ok'], ['aspirin', 'ok'], ['temazepam', 'wait'], ['codeine', 'ask'],
-    ['sumatriptan', 'ask'], ['fluoxetine', 'ask']]) assert.equal(get(table, id), status, `approved data ${id}`);
+  // As approved by the owner.
+  for (const [id, status] of [['omeprazole', 'ok'], ['aspirin', 'ok'], ['temazepam', 'wait'], ['codeine', 'no'],
+    ['sumatriptan', 'no'], ['fluoxetine', 'ask']]) assert.equal(get(table, id), status, `approved data ${id}`);
 
   const approved = { ...table, entries: table.entries.map((e) => ({ ...e, reviewed: true })) };
   const expected = [['omeprazole', 'oral', 'ok'], ['omeprazole', 'injection', 'ask'], ['paracetamol', 'oral', 'ok'],
