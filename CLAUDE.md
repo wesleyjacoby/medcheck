@@ -98,7 +98,8 @@ The app is restyled to docs/design/clean.html and the data shape handles wait, r
      approves; approval is reviewed: true in rules/register-aliases.json, then rebuild.
    - Brand, inhaler combination and "only on its own" rules are applied by build-data.mjs.
    - Fail closed: unread text, sources that disagree, or an unconfirmed form show Ask DAME.
-   - Still to do: approve matches, encrypt, publish, test offline on the phone.
+   - All 317 matches approved by the owner 2026-12-26. Still to do: encrypt, publish, test offline on
+     the phone.
 
 Decided:
 - Dose limits show Acceptable and quote the limit (changed 2026-12-26).
