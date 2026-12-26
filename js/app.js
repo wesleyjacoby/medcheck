@@ -11,12 +11,12 @@ const el = (tag, cls, ...children) => {
 
 const PATHS = {
   ok: '<path d="M4 12.5l5 5L20 6.5"/>',
+  wait: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   ask: '<path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3v.5M12 19h.01"/>',
   no: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   next: '<path d="M9 6l6 6-6 6"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 };
 const icon = (name) => {
   const span = el('span', 'icon');
@@ -27,6 +27,7 @@ const icon = (name) => {
 const LINE = {
   no: 'Do not fly. Speak to your DAME.',
   ask: "Don't fly until your DAME clears you.",
+  wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
 const RECENT = 'medcheck-recent';
@@ -52,8 +53,7 @@ function ingredientBlock(part) {
     el('div', 'top', el('span', null, part.name), el('span', `chip ${part.status}`, LABEL[part.status])),
     ...part.sources.map((s) => el('p', 'dim', `“${s}”`)),
     ...part.waits.map((w) => el('p', null, `Stated wait: ${w}`)),
-    ...part.conditions.map((c) => el('p', null, `Condition: ${c}`)),
-    ...part.maxDoses.map((d) => el('p', null, `Dose limit: ${d}. The app cannot check your dose.`)),
+    ...part.conditions.map((c) => el('p', null, c.includes('Dose limit') ? c : `Condition: ${c}`)),
     part.note && el('p', 'dim', part.note));
 }
 
@@ -65,14 +65,14 @@ function openDetail(name, form, result) {
   heading.tabIndex = -1;
   const block = el('div', `status ${status}`,
     icon(status), el('strong', null, LABEL[status]),
-    el('p', null, notes.length ? 'Acceptable only within the conditions below.' : LINE[status]),
-    notes.length ? el('div', 'wait cond', icon('info'), el('div', null,
-      el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
-      ...notes.map((n) => el('b', null, n)))) : null,
-    waits.length ? el('div', 'wait', icon('clock'), el('div', null,
+    el('p', null, status === 'ok' && notes.length ? 'Acceptable only if you meet the conditions below.' : LINE[status]),
+    waits.length ? el('div', 'panel', icon('wait'), el('div', null,
       ...waits.flatMap((w) => [
         el('span', null, parts.length > 1 ? `Stated wait, ${w.name}` : 'Stated wait'),
-        el('b', null, w.wait)]))) : null);
+        el('b', null, w.wait)]))) : null,
+    notes.length ? el('div', 'panel cond', icon('info'), el('div', null,
+      el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
+      ...notes.map((n) => el('b', null, n)))) : null);
   $('detail').replaceChildren(back, heading, el('p', 'dim', form), block,
     ...(parts.length
       ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))]
@@ -83,7 +83,12 @@ function openDetail(name, form, result) {
 
 function item(name, form, result, showForm) {
   const { status, notes = [] } = result;
-  const label = notes.length ? `${LABEL[status]}, with conditions` : LABEL[status];
+  let label = LABEL[status];
+  if (status === 'wait') {
+    const times = [...new Set(result.waits.map((w) => w.wait))];
+    label = times.length === 1 ? `Wait: ${times[0]}` : 'Wait, see details';
+  }
+  if (notes.length) label += ', with conditions';
   const button = el('button', 'item',
     el('span', `dot ${status}`, icon(status)),
     el('span', 'text', el('b', null, name), el('small', null, showForm ? `${label} · ${form}` : label)),

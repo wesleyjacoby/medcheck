@@ -17,7 +17,7 @@
       { "routes": ["oral"], "status": "ok", "reviewed": true, "maxDose": "25 mg a day",
         "source": "Sample wording: acceptable up to 25 mg a day." } ] },
     "g": { "name": "Ingredient G", "rules": [
-      { "routes": ["oral"], "status": "ok", "reviewed": true, "condition": "Short periods only", "noteOnly": true,
+      { "routes": ["oral"], "status": "ok", "reviewed": true, "condition": "Short periods only",
         "source": "Sample wording: may be acceptable for short periods." } ] }
   },
   "products": [

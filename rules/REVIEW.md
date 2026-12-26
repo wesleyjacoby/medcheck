@@ -36,28 +36,61 @@ Approve or correct by ID.
 
 | ID | Page | Group | Ingredients | Result once approved | Route | Approved |
 |---|---|---|---|---|---|---|
-| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
-| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
-| p280-22 | 280 | Salicylates | aspirin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
-| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Acceptable, with note: The table says these "may be acceptable" | oral |  |
+| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Acceptable; condition: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Acceptable; condition: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-22 | 280 | Salicylates | aspirin | Acceptable; condition: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Acceptable; condition: The table says these "may be acceptable" | oral |  |
 | p285-39 | 285 | Beta-receptor blockers | atenolol, metoprolol, bisoprolol, carvedilol | Acceptable | oral |  |
+| p285-42 | 285 | Calcium channel blockers | diltiazem, verapamil, nicardipine, nitrendipine | Acceptable; condition: Not if used for angina | oral |  |
+| p285-43 | 285 | Calcium channel blockers | nifedipine | Acceptable; condition: Long-acting only. Not if used for angina | oral |  |
 | p286-44 | 286 | ACE inhibitors | captopril, enalapril, lisinopril, benazepril, fosinopril, perindopril, quinapril, ramipril | Acceptable | oral |  |
 | p286-45 | 286 | Angiotensin receptor antagonists | candesartan, eprosartan, irbesartan, losartan, telmisartan, valsartan | Acceptable | oral |  |
+| p286-46 | 286 | Diuretics | hydrochlorothiazide | Acceptable; limit under 25 mg a day | oral |  |
+| p286-47 | 286 | Diuretics | furosemide | Acceptable; limit 40 mg a day; condition: With a potassium supplement | oral |  |
+| p286-48 | 286 | Diuretics | amiloride, spironolactone | Acceptable; condition: Not at high dose | oral |  |
 | p287-50 | 287 | Statins | atorvastatin, lovastatin, fluvastatin, ezetimibe, pravastatin, rosuvastatin, simvastatin | Acceptable | oral |  |
 | p288-51 | 288 | Other lipid agents | omega-3-acid ethyl esters, icosapent ethyl, niacin, bempedoic acid | Acceptable | oral |  |
+| p288-52 | 288 | Fibrates | fenofibrate, gemfibrozil | Acceptable; condition: Stop if side effects or raised liver enzymes | oral |  |
+| p289-56 | 289 | Haematological agents | aspirin | Acceptable; limit 150 mg a day | oral |  |
+| p289-58 | 289 | Coughs and cold | carbocisteine, guaifenesin, acetylcysteine | Acceptable; condition: Only on their own and without an alcohol base | oral |  |
 | p290-64 | 290 | Mucolytics | bromhexine | Acceptable | oral |  |
 | p291-65 | 291 | Inhaled glucocorticoids | budesonide, fluticasone, beclometasone, ciclesonide, mometasone | Acceptable | inhaled |  |
 | p291-66 | 291 | Leukotriene receptor antagonists | montelukast, zafirlukast | Acceptable | oral |  |
 | p291-67 | 291 | Chromones | cromoglicic acid, nedocromil | Acceptable | inhaled |  |
 | p292-68 | 292 | Anti-spasmodics | mebeverine, alverine, peppermint oil | Acceptable | oral |  |
 | p293-76 | 293 | Proton pump inhibitors | omeprazole | Acceptable | oral |  |
+| p294-83 | 294 | Others (GI) | sulfasalazine | Acceptable; condition: Enteric coated, with 6 monthly checks | oral |  |
 | p297-88 | 297 | Anti-helmintics | mebendazole, albendazole, praziquantel | Acceptable | oral |  |
 | p302-112 | 302 | Anti-viral agents | aciclovir | Acceptable | oral |  |
 | p303-113 | 303 | Anti-fungal agents | fluconazole, itraconazole, nystatin, terbinafine, griseofulvin, ketoconazole | Acceptable | oral |  |
+| p303-114 | 303 | Anti-protozoa agents | metronidazole | Acceptable; condition: Also an antibiotic: 48 hours without side effects may apply | oral |  |
 | p303-115 | 303 | Anti-protozoa agents | atovaquone, chloroquine | Acceptable | oral |  |
+| p305-119 | 305 | Vitamins | ascorbic acid, thiamine, riboflavin, pyridoxine, cyanocobalamin, folic acid, cholecalciferol, biotin | Acceptable; limit the recommended daily allowance | oral |  |
+| p305-120 | 305 | Minerals and amino acids | zinc, calcium carbonate, ferrous fumarate, ferrous sulfate | Acceptable; limit the recommended daily allowance | oral |  |
 | p307-121 | 307 | Others | nicotine | Acceptable | oral, topical |  |
 
-## 3. Group lists (my choice of ingredients, not printed in the table)
+## 3. Everything that would show Wait
+
+| ID | Page | Group | Ingredients | Result once approved | Route | Approved |
+|---|---|---|---|---|---|---|
+| p276-2 | 276 | Benzodiazepines | temazepam | Wait; wait 72 hours; condition: Not to be used with alcohol at the same time | oral |  |
+| p276-3 | 276 | Other (sleep) | zopiclone, zolpidem, zaleplon | Wait; wait 24-48 hours; condition: Not more than twice a week | oral |  |
+| p278-16 | 278 | Anaesthetics | lidocaine, bupivacaine, ropivacaine, articaine, mepivacaine, prilocaine | Wait; wait At least 24 hours | injection |  |
+| p279-17 | 279 | Anaesthetics | propofol, ketamine, thiopental, etomidate, sevoflurane, isoflurane, desflurane | Wait; wait At least 72 hours | any |  |
+| p284-37 | 284 | Alpha-receptor blockers | tamsulosin | Wait; wait 2 weeks; condition: Monitored for postural hypotension at every medical | oral |  |
+| p290-61 | 290 | SABA and LABA | salbutamol, fenoterol, terbutaline, salmeterol, formoterol, indacaterol, vilanterol, olodaterol | Wait; wait At least 8 hours | inhaled |  |
+| p293-74 | 293 | H2 receptor antagonists | cimetidine | Wait; wait More than 8 hours | oral |  |
+| p293-75 | 293 | H2 receptor antagonists | ranitidine | Wait; wait More than 12 hours | oral |  |
+| p293-80 | 293 | Antidiarrhoeal | loperamide | Wait; wait At least 6 hours | oral |  |
+| p301-102 | 301 | Prostate medication | alfuzosin | Wait; wait 2 weeks | oral |  |
+| p301-103 | 301 | Prostate medication | finasteride, dutasteride | Wait; wait 48 hours | oral |  |
+| p301-104 | 301 | Sexual dysfunction | sildenafil, vardenafil | Wait; wait 72 hours | oral |  |
+| p302-105 | 302 | Sexual dysfunction | tadalafil | Wait; wait 72 hours | oral |  |
+| p302-106 | 302 | Antibiotics | erythromycin, azithromycin, clindamycin | Wait; wait 48 hours without side effects; condition: Short course only | oral |  |
+| p302-107 | 302 | Antibiotics | fusidate sodium, fosfomycin, doxycycline, chloramphenicol | Wait; wait 48 hours without side effects | oral |  |
+| p302-108 | 302 | Antibiotics (beta-lactams, macrolides, sulphonamides, quinolones) | amoxicillin, clavulanic acid, ampicillin, flucloxacillin, cloxacillin, phenoxymethylpenicillin, cefalexin, cefadroxil, cefaclor, cefuroxime, cefprozil, cefixime, cefpodoxime, clarithromycin, sulfamethoxazole, trimethoprim, ciprofloxacin, levofloxacin, moxifloxacin, ofloxacin, norfloxacin | Wait; wait 48 hours without side effects | oral |  |
+
+## 4. Group lists (my choice of ingredients, not printed in the table)
 
 | ID | Page | Group | Ingredients | Result once approved | Route | Approved |
 |---|---|---|---|---|---|---|
@@ -70,8 +103,8 @@ Approve or correct by ID.
 | p278-12 | 278 | Anti-vertigo and anti-emetics | metoclopramide, domperidone, prochlorperazine, cyclizine, meclozine, cinnarizine, betahistine, dimenhydrinate | Not acceptable | any |  |
 | p278-14 | 278 | Anti-migraine agents | sumatriptan, zolmitriptan, eletriptan, naratriptan, almotriptan, frovatriptan | Not acceptable | any |  |
 | p278-15 | 278 | Alzheimer's disease | donepezil, rivastigmine, galantamine, memantine | Not acceptable | any |  |
-| p278-16 | 278 | Anaesthetics | lidocaine, bupivacaine, ropivacaine, articaine, mepivacaine, prilocaine | Ask DAME, wait At least 24 hours | injection |  |
-| p279-17 | 279 | Anaesthetics | propofol, ketamine, thiopental, etomidate, sevoflurane, isoflurane, desflurane | Ask DAME, wait At least 72 hours | any |  |
+| p278-16 | 278 | Anaesthetics | lidocaine, bupivacaine, ropivacaine, articaine, mepivacaine, prilocaine | Wait; wait At least 24 hours | injection |  |
+| p279-17 | 279 | Anaesthetics | propofol, ketamine, thiopental, etomidate, sevoflurane, isoflurane, desflurane | Wait; wait At least 72 hours | any |  |
 | p281-26 | 281 | Gold | auranofin, sodium aurothiomalate | Not acceptable | any |  |
 | p282-28 | 282 | Autonomic | neostigmine, pyridostigmine, bethanechol | Not acceptable | any |  |
 | p282-30 | 282 | Antihistamines, sedating oral | chlorphenamine, dexchlorpheniramine, brompheniramine, hydroxyzine, clemastine, mepyramine, pheniramine, triprolidine, promethazine | Not acceptable | oral, injection |  |
@@ -81,7 +114,7 @@ Approve or correct by ID.
 | p288-54 | 288 | Plasma expanders | dextran, hetastarch, hydroxyethyl starch | Not acceptable | any |  |
 | p289-55 | 289 | Fibrinolytics | alteplase, streptokinase, tenecteplase | Not acceptable | any |  |
 | p289-57 | 289 | Sclerosing | polidocanol, sodium tetradecyl sulfate | Not acceptable | any |  |
-| p290-61 | 290 | SABA and LABA | salbutamol, fenoterol, terbutaline, salmeterol, formoterol, indacaterol, vilanterol, olodaterol | Ask DAME, wait At least 8 hours | inhaled |  |
+| p290-61 | 290 | SABA and LABA | salbutamol, fenoterol, terbutaline, salmeterol, formoterol, indacaterol, vilanterol, olodaterol | Wait; wait At least 8 hours | inhaled |  |
 | p290-62 | 290 | Methylxanthines | aminophylline, theophylline | Not acceptable | any |  |
 | p290-63 | 290 | Anticholinergic | ipratropium, glycopyrronium, umeclidinium, aclidinium | Not acceptable | inhaled |  |
 | p291-65 | 291 | Inhaled glucocorticoids | budesonide, fluticasone, beclometasone, ciclesonide, mometasone | Acceptable | inhaled |  |
@@ -93,57 +126,57 @@ Approve or correct by ID.
 | p294-82 | 294 | Liver, gall bladder and bile | ursodeoxycholic acid | Not acceptable | any |  |
 | p299-95 | 299 | Aminoglycosides in eye preparations | neomycin, tobramycin, gentamicin, framycetin | Not acceptable | any |  |
 | p301-99 | 301 | Anti-diuretics | desmopressin, vasopressin | Not acceptable | any |  |
-| p301-100 | 301 | Urinary alkalinisers | potassium citrate, sodium citrate | Ask DAME | oral |  |
-| p302-105 | 302 | Sexual dysfunction | tadalafil | Ask DAME, wait 72 hours | oral |  |
-| p302-108 | 302 | Antibiotics (beta-lactams, macrolides, sulphonamides, quinolones) | amoxicillin, clavulanic acid, ampicillin, flucloxacillin, cloxacillin, phenoxymethylpenicillin, cefalexin, cefadroxil, cefaclor, cefuroxime, cefprozil, cefixime, cefpodoxime, clarithromycin, sulfamethoxazole, trimethoprim, ciprofloxacin, levofloxacin, moxifloxacin, ofloxacin, norfloxacin | Ask DAME, wait 48 hours without side effects | oral |  |
+| p301-100 | 301 | Urinary alkalinisers | potassium citrate, sodium citrate | Ask DAME; condition: Not for long-term use | oral |  |
+| p302-105 | 302 | Sexual dysfunction | tadalafil | Wait; wait 72 hours | oral |  |
+| p302-108 | 302 | Antibiotics (beta-lactams, macrolides, sulphonamides, quinolones) | amoxicillin, clavulanic acid, ampicillin, flucloxacillin, cloxacillin, phenoxymethylpenicillin, cefalexin, cefadroxil, cefaclor, cefuroxime, cefprozil, cefixime, cefpodoxime, clarithromycin, sulfamethoxazole, trimethoprim, ciprofloxacin, levofloxacin, moxifloxacin, ofloxacin, norfloxacin | Wait; wait 48 hours without side effects | oral |  |
 | p302-109 | 302 | Antibiotic injections | amoxicillin, ampicillin, cefazolin, ceftriaxone, cefotaxime, ceftazidime, cefuroxime, benzylpenicillin, benzathine benzylpenicillin, meropenem, ertapenem, vancomycin, azithromycin, clindamycin, ciprofloxacin | Not acceptable | injection |  |
 | p302-111 | 302 | Aminoglycosides | gentamicin, amikacin, tobramycin, streptomycin, kanamycin, neomycin | Not acceptable | oral, injection, inhaled |  |
-| p305-119 | 305 | Vitamins | ascorbic acid, thiamine, riboflavin, pyridoxine, cyanocobalamin, folic acid, cholecalciferol, biotin | Ask DAME, limit the recommended daily allowance | oral |  |
-| p305-120 | 305 | Minerals and amino acids | zinc, calcium carbonate, ferrous fumarate, ferrous sulfate | Ask DAME, limit the recommended daily allowance | oral |  |
+| p305-119 | 305 | Vitamins | ascorbic acid, thiamine, riboflavin, pyridoxine, cyanocobalamin, folic acid, cholecalciferol, biotin | Acceptable; limit the recommended daily allowance | oral |  |
+| p305-120 | 305 | Minerals and amino acids | zinc, calcium carbonate, ferrous fumarate, ferrous sulfate | Acceptable; limit the recommended daily allowance | oral |  |
 | p306-123 | 306 | Enzymes | serratiopeptidase | Not acceptable | any |  |
 
-## 4. Named in the table
+## 5. Named in the table
 
 | ID | Page | Group | Ingredients | Result once approved | Route | Approved |
 |---|---|---|---|---|---|---|
-| p276-2 | 276 | Benzodiazepines | temazepam | Ask DAME, wait 72 hours | oral |  |
-| p276-3 | 276 | Other (sleep) | zopiclone, zolpidem, zaleplon | Ask DAME, wait 24-48 hours | oral |  |
+| p276-2 | 276 | Benzodiazepines | temazepam | Wait; wait 72 hours; condition: Not to be used with alcohol at the same time | oral |  |
+| p276-3 | 276 | Other (sleep) | zopiclone, zolpidem, zaleplon | Wait; wait 24-48 hours; condition: Not more than twice a week | oral |  |
 | p276-4 | 276 | Food supplement | melatonin | Not acceptable | any |  |
-| p277-5 | 277 | SSRI and SNRI | fluoxetine, sertraline, citalopram, escitalopram, paroxetine, vortioxetine, venlafaxine, desvenlafaxine, duloxetine, levomilnacipran | Ask DAME, wait At least 3 months | oral |  |
+| p277-5 | 277 | SSRI and SNRI | fluoxetine, sertraline, citalopram, escitalopram, paroxetine, vortioxetine, venlafaxine, desvenlafaxine, duloxetine, levomilnacipran | Ask DAME; wait At least 3 months; condition: The Authority evaluates each case | oral |  |
 | p277-9 | 277 | Anti-epileptics | gabapentin | Not acceptable | any |  |
 | p278-13 | 278 | Anti-migraine agents | rizatriptan | Not acceptable | any |  |
 | p279-18 | 279 | Analgesics, central | morphine, codeine, codethyline, cocaine, cannabis | Not acceptable | any |  |
 | p280-19 | 280 | Analgesics, central | doxylamine, promethazine, meprobamate, orphenadrine, propoxyphene, diphenhydramine, tramadol | Not acceptable | any |  |
-| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
-| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
-| p280-22 | 280 | Salicylates | aspirin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Acceptable; condition: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Acceptable; condition: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-22 | 280 | Salicylates | aspirin | Acceptable; condition: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
 | p280-23 | 280 | NSAIDs | sulindac, phenylbutazone | Not acceptable | any |  |
 | p281-24 | 281 | Anti-gout | allopurinol | Ask DAME | oral |  |
 | p281-25 | 281 | Anti-gout | colchicine | Not acceptable | any |  |
 | p282-27 | 282 | Osteoporosis | alendronate, risedronate, raloxifene, teriparatide | Ask DAME | oral, injection |  |
-| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Acceptable, with note: The table says these "may be acceptable" | oral |  |
+| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Acceptable; condition: The table says these "may be acceptable" | oral |  |
 | p283-31 | 283 | Serotonin antagonists | methysergide, cyproheptadine, pizotifen, ondansetron, granisetron | Not acceptable | any |  |
 | p283-32 | 283 | NK1 antagonists | aprepitant, casopitant | Not acceptable | any |  |
-| p283-33 | 283 | Positive inotropic agents | digoxin | Ask DAME, limit 0.25 mg a day | oral |  |
+| p283-33 | 283 | Positive inotropic agents | digoxin | Ask DAME; limit 0.25 mg a day | oral |  |
 | p283-34 | 283 | Anti-arrhythmic | amiodarone | Ask DAME | oral |  |
 | p284-35 | 284 | Anticoagulants | rivaroxaban, dabigatran, apixaban, warfarin | Ask DAME | oral |  |
-| p284-37 | 284 | Alpha-receptor blockers | tamsulosin | Ask DAME, wait 2 weeks | oral |  |
+| p284-37 | 284 | Alpha-receptor blockers | tamsulosin | Wait; wait 2 weeks; condition: Monitored for postural hypotension at every medical | oral |  |
 | p285-39 | 285 | Beta-receptor blockers | atenolol, metoprolol, bisoprolol, carvedilol | Acceptable | oral |  |
 | p285-41 | 285 | Direct-acting vasodilators | dihydralazine, prazosin, urapidil | Not acceptable | any |  |
-| p285-42 | 285 | Calcium channel blockers | diltiazem, verapamil, nicardipine, nitrendipine | Ask DAME | oral |  |
-| p285-43 | 285 | Calcium channel blockers | nifedipine | Ask DAME | oral |  |
+| p285-42 | 285 | Calcium channel blockers | diltiazem, verapamil, nicardipine, nitrendipine | Acceptable; condition: Not if used for angina | oral |  |
+| p285-43 | 285 | Calcium channel blockers | nifedipine | Acceptable; condition: Long-acting only. Not if used for angina | oral |  |
 | p286-44 | 286 | ACE inhibitors | captopril, enalapril, lisinopril, benazepril, fosinopril, perindopril, quinapril, ramipril | Acceptable | oral |  |
 | p286-45 | 286 | Angiotensin receptor antagonists | candesartan, eprosartan, irbesartan, losartan, telmisartan, valsartan | Acceptable | oral |  |
-| p286-46 | 286 | Diuretics | hydrochlorothiazide | Ask DAME, limit under 25 mg a day | oral |  |
-| p286-47 | 286 | Diuretics | furosemide | Ask DAME, limit 40 mg a day | oral |  |
-| p286-48 | 286 | Diuretics | amiloride, spironolactone | Ask DAME | oral |  |
+| p286-46 | 286 | Diuretics | hydrochlorothiazide | Acceptable; limit under 25 mg a day | oral |  |
+| p286-47 | 286 | Diuretics | furosemide | Acceptable; limit 40 mg a day; condition: With a potassium supplement | oral |  |
+| p286-48 | 286 | Diuretics | amiloride, spironolactone | Acceptable; condition: Not at high dose | oral |  |
 | p286-49 | 286 | Diuretics | bumetanide, torasemide, acetazolamide, eplerenone | Not acceptable | any |  |
 | p287-50 | 287 | Statins | atorvastatin, lovastatin, fluvastatin, ezetimibe, pravastatin, rosuvastatin, simvastatin | Acceptable | oral |  |
 | p288-51 | 288 | Other lipid agents | omega-3-acid ethyl esters, icosapent ethyl, niacin, bempedoic acid | Acceptable | oral |  |
-| p288-52 | 288 | Fibrates | fenofibrate, gemfibrozil | Ask DAME | oral |  |
+| p288-52 | 288 | Fibrates | fenofibrate, gemfibrozil | Acceptable; condition: Stop if side effects or raised liver enzymes | oral |  |
 | p288-53 | 288 | Others (lipids) | acipimox | Ask DAME | oral |  |
-| p289-56 | 289 | Haematological agents | aspirin | Ask DAME, limit 150 mg a day | oral |  |
-| p289-58 | 289 | Coughs and cold | carbocisteine, guaifenesin, acetylcysteine | Ask DAME | oral |  |
+| p289-56 | 289 | Haematological agents | aspirin | Acceptable; limit 150 mg a day | oral |  |
+| p289-58 | 289 | Coughs and cold | carbocisteine, guaifenesin, acetylcysteine | Acceptable; condition: Only on their own and without an alcohol base | oral |  |
 | p289-59 | 289 | Coughs and cold | triprolidine, pseudoephedrine, ephedrine, codeine, theophylline, dextromethorphan, diphenhydramine, promethazine, noscapine, phenyltoloxamine, methadone | Not acceptable | any |  |
 | p290-60 | 290 | Bronchodilators | tiotropium | Ask DAME | inhaled |  |
 | p290-64 | 290 | Mucolytics | bromhexine | Acceptable | oral |  |
@@ -152,13 +185,13 @@ Approve or correct by ID.
 | p292-69 | 292 | Anti-spasmodics | hyoscine, diphenhydramine, belladonna, chlordiazepoxide, propantheline, metixene | Not acceptable | any |  |
 | p292-70 | 292 | Antimuscarinics | dicyclomine, mepenzolate, pipenzolate, poldine | Not acceptable | any |  |
 | p293-73 | 293 | Antacids and combinations | dicyclomine, oxetacaine | Not acceptable | any |  |
-| p293-74 | 293 | H2 receptor antagonists | cimetidine | Ask DAME, wait More than 8 hours | oral |  |
-| p293-75 | 293 | H2 receptor antagonists | ranitidine | Ask DAME, wait More than 12 hours | oral |  |
+| p293-74 | 293 | H2 receptor antagonists | cimetidine | Wait; wait More than 8 hours | oral |  |
+| p293-75 | 293 | H2 receptor antagonists | ranitidine | Wait; wait More than 12 hours | oral |  |
 | p293-76 | 293 | Proton pump inhibitors | omeprazole | Acceptable | oral |  |
 | p293-77 | 293 | Cytoprotective | misoprostol | Not acceptable | any |  |
-| p293-80 | 293 | Antidiarrhoeal | loperamide | Ask DAME, wait At least 6 hours | oral |  |
+| p293-80 | 293 | Antidiarrhoeal | loperamide | Wait; wait At least 6 hours | oral |  |
 | p293-81 | 293 | Antidiarrhoeal | codeine, diphenoxylate, morphine, atropine, aminopentamide | Not acceptable | any |  |
-| p294-83 | 294 | Others (GI) | sulfasalazine | Ask DAME | oral |  |
+| p294-83 | 294 | Others (GI) | sulfasalazine | Acceptable; condition: Enteric coated, with 6 monthly checks | oral |  |
 | p294-84 | 294 | Others (GI) | sibutramine, infliximab, orlistat | Not acceptable | any |  |
 | p294-85 | 294 | Others (GI) | budesonide | Not acceptable | oral |  |
 | p294-86 | 294 | Bowel disease | mesalazine | Ask DAME | oral |  |
@@ -174,15 +207,15 @@ Approve or correct by ID.
 | p300-97 | 300 | Glaucoma | atropine, pilocarpine | Not acceptable | any |  |
 | p300-98 | 300 | Others (eye) | verteporfin | Not acceptable | any |  |
 | p301-101 | 301 | Urinary antiseptics | pipemidic acid, nalidixic acid, lanthanum, flavoxate | Not acceptable | any |  |
-| p301-102 | 301 | Prostate medication | alfuzosin | Ask DAME, wait 2 weeks | oral |  |
-| p301-103 | 301 | Prostate medication | finasteride, dutasteride | Ask DAME, wait 48 hours | oral |  |
-| p301-104 | 301 | Sexual dysfunction | sildenafil, vardenafil | Ask DAME, wait 72 hours | oral |  |
-| p302-106 | 302 | Antibiotics | erythromycin, azithromycin, clindamycin | Ask DAME, wait 48 hours without side effects | oral |  |
-| p302-107 | 302 | Antibiotics | fusidate sodium, fosfomycin, doxycycline, chloramphenicol | Ask DAME, wait 48 hours without side effects | oral |  |
+| p301-102 | 301 | Prostate medication | alfuzosin | Wait; wait 2 weeks | oral |  |
+| p301-103 | 301 | Prostate medication | finasteride, dutasteride | Wait; wait 48 hours | oral |  |
+| p301-104 | 301 | Sexual dysfunction | sildenafil, vardenafil | Wait; wait 72 hours | oral |  |
+| p302-106 | 302 | Antibiotics | erythromycin, azithromycin, clindamycin | Wait; wait 48 hours without side effects; condition: Short course only | oral |  |
+| p302-107 | 302 | Antibiotics | fusidate sodium, fosfomycin, doxycycline, chloramphenicol | Wait; wait 48 hours without side effects | oral |  |
 | p302-110 | 302 | Antibiotics | telithromycin, roxithromycin | Not acceptable | any |  |
 | p302-112 | 302 | Anti-viral agents | aciclovir | Acceptable | oral |  |
 | p303-113 | 303 | Anti-fungal agents | fluconazole, itraconazole, nystatin, terbinafine, griseofulvin, ketoconazole | Acceptable | oral |  |
-| p303-114 | 303 | Anti-protozoa agents | metronidazole | Ask DAME | oral |  |
+| p303-114 | 303 | Anti-protozoa agents | metronidazole | Acceptable; condition: Also an antibiotic: 48 hours without side effects may apply | oral |  |
 | p303-115 | 303 | Anti-protozoa agents | atovaquone, chloroquine | Acceptable | oral |  |
 | p303-116 | 303 | Anti-protozoa agents | pyrimethamine, tinidazole, halofantrine, mefloquine | Not acceptable | any |  |
 | p303-117 | 303 | Anti-retrovirals | zidovudine, lamivudine, didanosine, abacavir, emtricitabine, tenofovir, nevirapine, atazanavir, lopinavir, ritonavir, saquinavir, nelfinavir, raltegravir, darunavir, etravirine, maraviroc, amprenavir, fosamprenavir, enfuvirtide | Ask DAME | oral |  |
@@ -190,7 +223,7 @@ Approve or correct by ID.
 | p307-121 | 307 | Others | nicotine | Acceptable | oral, topical |  |
 | p306-122 | 306 | Poison antidotes | bupropion | Not acceptable | any |  |
 
-## 5. Not turned into rules (these stay Ask DAME)
+## 6. Not turned into rules (these stay Ask DAME)
 
 - Whole-form statements: musculoskeletal topical agents (p281); nasal, ear, mouth and throat preparations (p291-292); digestants (p292); suppositories and anal ointments (p294); skin antiseptics, antiparasitics, fungicides, corticosteroids, emollients (p297-298); eye corticoids (p299); contraceptives and vaginal preparations (p301). Applying these to any product of that form would turn unknown ingredients green.
 - Classes not listed out: sympathomimetics, sympatholytics and anticholinergics (p282), other vasodilators and vasoconstrictors, anti-anginals (p286-287), haemostatics, haematinics, haemoglobin carriers (p289), other anti-asthmatics, surfactants (p291), melanin agents (p298), eye decongestants and mydriatics (p299), oxytocics and uterine antispasmodics (p301), cytostatics and immune agents, chelating agents, tonics (p305), alcohol-based anti-spasmodics (p292), "Tasdiam" (p301, I cannot identify it).

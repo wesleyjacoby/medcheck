@@ -1,12 +1,14 @@
 // Usage: node scripts/review-list.mjs   Writes rules/REVIEW.md from rules/table-a1.json.
 import { readFileSync, writeFileSync } from 'node:fs';
 const { entries, brands } = JSON.parse(readFileSync('rules/table-a1.json'));
-const LABEL = { ok: 'Acceptable', ask: 'Ask DAME', no: 'Not acceptable' };
-const shown = (e) => (e.status === 'ok' && (e.wait || (e.condition && !e.noteOnly) || e.maxDose) ? 'ask' : e.maxDose ? 'ask' : e.status);
-const row = (e) => `| ${e.id} | ${e.page} | ${e.group} | ${e.names.join(', ')} | ${LABEL[shown(e)]}${shown(e) === 'ok' && e.condition ? `, with note: ${e.condition}` : ''}${e.wait ? `, wait ${e.wait}` : ''}${e.maxDose ? `, limit ${e.maxDose}` : ''} | ${e.routes.join(', ')} | ${e.reviewed ? 'yes' : ''} |`;
+const LABEL = { ok: 'Acceptable', wait: 'Wait', ask: 'Ask DAME', no: 'Not acceptable' };
+const shown = (e) => (e.status === 'ok' && e.wait ? 'wait' : e.status);
+const extras = (e) => [e.wait && `wait ${e.wait}`, e.maxDose && `limit ${e.maxDose}`, e.condition && `condition: ${e.condition}`].filter(Boolean);
+const row = (e) => `| ${e.id} | ${e.page} | ${e.group} | ${e.names.join(', ')} | ${[LABEL[shown(e)], ...extras(e)].join('; ')} | ${e.routes.join(', ')} | ${e.reviewed ? 'yes' : ''} |`;
 const table = (list) => ['| ID | Page | Group | Ingredients | Result once approved | Route | Approved |',
   '|---|---|---|---|---|---|---|', ...list.map(row)].join('\n');
 const green = entries.filter((e) => shown(e) === 'ok');
+const waiting = entries.filter((e) => shown(e) === 'wait');
 const by = (basis) => entries.filter((e) => e.basis === basis);
 
 writeFileSync('rules/REVIEW.md', `# Rules to review
@@ -24,15 +26,19 @@ ${entries.filter((e) => e.flag).map((e) => `- **${e.id}** (page ${e.page}, ${e.n
 
 ${table(green)}
 
-## 3. Group lists (my choice of ingredients, not printed in the table)
+## 3. Everything that would show Wait
+
+${table(waiting)}
+
+## 4. Group lists (my choice of ingredients, not printed in the table)
 
 ${table(by('group'))}
 
-## 4. Named in the table
+## 5. Named in the table
 
 ${table(by('named'))}
 
-## 5. Not turned into rules (these stay Ask DAME)
+## 6. Not turned into rules (these stay Ask DAME)
 
 - Whole-form statements: musculoskeletal topical agents (p281); nasal, ear, mouth and throat preparations (p291-292); digestants (p292); suppositories and anal ointments (p294); skin antiseptics, antiparasitics, fungicides, corticosteroids, emollients (p297-298); eye corticoids (p299); contraceptives and vaginal preparations (p301). Applying these to any product of that form would turn unknown ingredients green.
 - Classes not listed out: sympathomimetics, sympatholytics and anticholinergics (p282), other vasodilators and vasoconstrictors, anti-anginals (p286-287), haemostatics, haematinics, haemoglobin carriers (p289), other anti-asthmatics, surfactants (p291), melanin agents (p298), eye decongestants and mydriatics (p299), oxytocics and uterine antispasmodics (p301), cytostatics and immune agents, chelating agents, tonics (p305), alcohol-based anti-spasmodics (p292), "Tasdiam" (p301, I cannot identify it).

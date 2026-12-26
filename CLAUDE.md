@@ -17,7 +17,7 @@ sold or marketed. Build our own design and code; copy nothing from that site.
 5. It is a reference, not clearance to fly. The DAME decides.
 6. Sample data uses invented medicines and is labelled on screen.
 7. A rule can depend on dose and route (a tablet and an eye drop of the same ingredient can differ).
-   Any dose or route we can't check shows "Ask DAME".
+   A route we can't check shows "Ask DAME". A dose limit is shown with the result for the pilot to meet.
 8. Red, amber and green only ever mean medicine status.
 
 ## Sources
@@ -45,12 +45,15 @@ Tests: node --test tests/rules.test.mjs
 See data/sample.json; the logic is in js/rules.js, tests in tests/.
 - Ingredient: name, aliases, rules. Product: name, form (shown), route (matched), ingredient ids.
 - Rule: routes (e.g. "oral", "eye", or "any"), status "ok" | "ask" | "no", reviewed, source, and
-  optionally wait, condition, maxDose, noteOnly.
-- Anything not reviewed: true counts as "ask". So does no rule for the route, or an unknown route.
-- A wait, condition or missing source turns "ok" into "ask". Any maxDose rule is always "ask".
-- Exception (owner's decision, 2026-12-26): a rule with noteOnly: true stays "ok" with its condition,
-  shown inside the green block and as "Acceptable, with conditions" in lists. Set only on the NSAID
-  comment entries and the non-sedating antihistamines. Do not add it elsewhere without the owner.
+  optionally wait, condition, maxDose, use (which use the condition belongs to).
+- Results (owner's decision, 2026-12-26). "Ask DAME" means the app can't make the call:
+  - ok: "Acceptable", with any condition or dose limit shown inside the green block and
+    "with conditions" in lists. The pilot is responsible for meeting them.
+  - ok with a wait: "Wait" (amber, clock icon). A wait is never shown green.
+  - ask: not reviewed, no rule for the route, unknown route, missing source, or the table leaves the
+    decision to someone else (case by case, specialist report, Authority evaluates).
+  - no: "Not acceptable".
+  - Most restrictive wins: no, then ask, then wait, then ok.
 
 ## Hosting and privacy
 - GitHub Pages, public repo. Only the encrypted data is committed.
@@ -88,10 +91,11 @@ The app is restyled to docs/design/clean.html and the data shape handles wait, r
    and later issues may exist.
    Original task: Turn Table A1 into rules and map ingredients to them. Exact matches only; list every uncertain
    mapping for the owner to review. Unreviewed = "ask".
-3. Merge, encrypt, test offline on the phone.
+3. Merge, encrypt, test offline on the phone. Show each product's strength on the result, so it can
+   be compared with a dose limit.
 
 Decided:
-- Dose limits always show Ask DAME and quote the limit.
+- Dose limits show Acceptable and quote the limit (changed 2026-12-26).
 - Whole-group rules ("all agents in this group"): draft the ingredient list per group for the owner
   to review. Unreviewed = "ask".
 - Ranges such as "24-48 hours" are shown exactly as written, never reduced to one number.

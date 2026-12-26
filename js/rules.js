@@ -1,17 +1,25 @@
-// Status logic. Anything unknown, unreviewed or uncheckable is "ask", never "ok".
-export const LABEL = { no: 'Not acceptable', ask: 'Ask DAME', ok: 'Acceptable' };
-const RANK = { ok: 0, ask: 1, no: 2 };
+// Status logic. "ask" means the app cannot make the call: not found, not reviewed, a form it cannot
+// match, or the table leaves the decision to someone else. Never "ok" in those cases.
+export const LABEL = { no: 'Not acceptable', ask: 'Ask DAME', wait: 'Wait', ok: 'Acceptable' };
+const RANK = { ok: 0, wait: 1, ask: 2, no: 3 };
+const RULE_STATUS = ['ok', 'ask', 'no'];
 export const SEARCH_LIMIT = 30;
 
 const worst = (statuses) => statuses.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'ok');
+const unique = (values) => [...new Set(values.filter(Boolean))];
 
 // What one rule is allowed to say.
 function ruleStatus(rule) {
-  if (rule.reviewed !== true || !Object.hasOwn(RANK, rule.status)) return 'ask';
-  if (rule.maxDose) return 'ask'; // the app cannot know how much is taken
-  // noteOnly: the owner decided this condition is shown with the result instead of blocking it.
-  if (rule.status === 'ok' && (rule.wait || (rule.condition && !rule.noteOnly) || !rule.source)) return 'ask';
-  return rule.status;
+  if (rule.reviewed !== true || !RULE_STATUS.includes(rule.status)) return 'ask';
+  if (rule.status !== 'ok') return rule.status;
+  if (!rule.source) return 'ask';
+  return rule.wait ? 'wait' : 'ok';
+}
+
+// Conditions and dose limits the pilot has to meet. "use" says which use they belong to.
+function conditionText(rule) {
+  const text = [rule.condition, rule.maxDose && `Dose limit: ${rule.maxDose}`].filter(Boolean).join('. ');
+  return text && rule.use ? `${rule.use}. ${text}` : text;
 }
 
 export function ingredientResult(data, id, route) {
@@ -19,15 +27,13 @@ export function ingredientResult(data, id, route) {
   const all = ing?.rules ?? [];
   const rules = all.filter((r) => r.routes?.includes('any') || (route && r.routes?.includes(route)));
   const reviewed = rules.filter((r) => r.reviewed === true);
-  const list = (field) => [...new Set(reviewed.map((r) => r[field]).filter(Boolean))];
   return {
     name: ing?.name ?? id,
     status: rules.length ? worst(rules.map(ruleStatus)) : 'ask',
-    waits: list('wait'),
-    conditions: list('condition'),
-    notes: [...new Set(reviewed.filter((r) => r.noteOnly && r.condition).map((r) => r.condition))],
-    maxDoses: list('maxDose'),
-    sources: list('source'),
+    waits: unique(reviewed.map((r) => r.wait)),
+    conditions: unique(reviewed.map(conditionText)),
+    notes: unique(reviewed.filter((r) => r.status === 'ok').map(conditionText)),
+    sources: unique(reviewed.map((r) => r.source)),
     note: rules.length ? (reviewed.length < rules.length ? 'Not yet checked against the rules.' : null)
       : all.length ? 'No rule for this route.' : 'No matching rule.',
   };
@@ -36,12 +42,14 @@ export function ingredientResult(data, id, route) {
 export function productResult(data, product) {
   const parts = (product.ingredients ?? []).map((id) => ingredientResult(data, id, product.route));
   const status = parts.length ? worst(parts.map((p) => p.status)) : 'ask';
-  // A wait is only shown under "ask". Beside "not acceptable" it would suggest waiting is enough.
-  const waits = status === 'ask'
+  // A wait is never shown beside "not acceptable": it would suggest waiting is enough.
+  const waits = status === 'wait' || status === 'ask'
     ? parts.flatMap((p) => p.waits.map((wait) => ({ name: p.name, wait })))
     : [];
-  // Conditions that must be read together with an acceptable result.
-  const notes = status === 'ok' ? [...new Set(parts.flatMap((p) => p.notes))] : [];
+  // Conditions that must be read together with an acceptable or waiting result.
+  const notes = status === 'ok' || status === 'wait'
+    ? unique(parts.flatMap((p) => p.notes.map((n) => (parts.length > 1 ? `${p.name}: ${n}` : n))))
+    : [];
   return { status, parts, waits, notes };
 }
 

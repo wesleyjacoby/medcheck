@@ -37,21 +37,21 @@ svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.25
 .dot { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; flex:none; }
 .dot svg { stroke-width:3; }
 .no { background:#B3261E; color:#fff; }
-.ask { background:#FFC233; color:#1B1503; }
+.ask, .wait { background:#FFC233; color:#1B1503; }
 .ok { background:#146C37; color:#fff; }
 .back { align-self:flex-start; min-height:44px; display:flex; align-items:center; gap:4px; color:var(--link); font-weight:600; }
 .status { border-radius:24px; padding:22px; margin-top:16px; box-shadow:var(--shadow); }
 .status > .icon { width:56px; height:56px; border-radius:50%; background:rgb(255 255 255/.18); margin-bottom:14px; }
-.status.ask > .icon { background:rgb(27 21 3/.1); }
+.status.ask > .icon, .status.wait > .icon { background:rgb(27 21 3/.1); }
 .status > .icon svg { width:32px; height:32px; stroke-width:3; }
 .status strong { display:block; font-size:38px; font-weight:800; line-height:1.08; text-transform:uppercase; margin-bottom:6px; }
-.wait { margin-top:16px; background:#FFF4D6; color:#1B1503; border-radius:14px; padding:12px 14px; display:flex; gap:12px; align-items:center; }
-.wait span, .wait b { display:block; }
-.wait span { font-size:14px; }
-.wait b { font-size:24px; font-weight:800; line-height:1.25; }
-.wait.cond { background:#fff; align-items:flex-start; }
-.wait.cond b { font-size:18px; line-height:1.35; }
-.wait.cond b + b { margin-top:8px; }
+.panel { margin-top:16px; background:#FFF4D6; color:#1B1503; border-radius:14px; padding:12px 14px; display:flex; gap:12px; align-items:center; }
+.panel span, .panel b { display:block; }
+.panel span { font-size:14px; }
+.panel b { font-size:24px; font-weight:800; line-height:1.25; }
+.panel.cond { background:#fff; align-items:flex-start; }
+.panel.cond b { font-size:18px; line-height:1.35; }
+.panel.cond b + b { margin-top:8px; }
 .ing { padding:14px 0; }
 .top { display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:600; margin-bottom:4px; }
 .chip { font-size:12px; font-weight:800; text-transform:uppercase; border-radius:99px; padding:4px 10px; white-space:nowrap; }

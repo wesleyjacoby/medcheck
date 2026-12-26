@@ -21,23 +21,25 @@ test('anything unknown or uncheckable is never acceptable', () => {
     'other route': run([rule()], 'eye'),
     'route unknown': run([rule()], null),
     'rule without routes': run([rule({ routes: undefined })]),
-    'wait': run([rule({ wait: '24 hours' })]),
-    'condition': run([rule({ condition: 'short course' })]),
-    'dose limit': run([rule({ maxDose: '25 mg a day' })]),
+    'rule status "wait" is not a rule status': run([rule({ status: 'wait' })]),
     'no source wording': run([rule({ source: '' })]),
-    'one clean and one conditional rule': run([rule(), rule({ wait: '1 day' })]),
   };
   for (const [name, result] of Object.entries(cases)) assert.equal(result.status, 'ask', name);
 });
 
-test('a note-only condition stays acceptable and travels with the result', () => {
-  const noted = rule({ condition: 'short course', noteOnly: true });
-  assert.equal(run([noted]).status, 'ok');
-  assert.deepEqual(run([noted]).notes, ['short course']);
-  assert.equal(run([noted, rule({ maxDose: '1 mg' })]).status, 'ask');
-  assert.equal(run([rule({ condition: 'c', noteOnly: true, wait: '1 day' })]).status, 'ask');
-  assert.equal(run([rule({ condition: 'c', noteOnly: true, reviewed: false })]).status, 'ask');
-  assert.deepEqual(run([noted, rule({ status: 'no' })]).notes, []);
+test('conditions and dose limits stay acceptable and travel with the result', () => {
+  const limited = run([rule({ condition: 'short course' }), rule({ maxDose: '1 mg', use: 'Low dose' })]);
+  assert.equal(limited.status, 'ok');
+  assert.deepEqual(limited.notes, ['short course', 'Low dose. Dose limit: 1 mg']);
+  assert.equal(run([rule({ condition: 'c', reviewed: false })]).status, 'ask');
+  assert.deepEqual(run([rule({ condition: 'c' }), rule({ status: 'no' })]).notes, []);
+});
+
+test('a stated wait shows as wait, never as acceptable', () => {
+  assert.equal(run([rule({ wait: '24 hours', condition: 'c' })]).status, 'wait');
+  assert.equal(run([rule(), rule({ wait: '1 day' })]).status, 'wait');
+  assert.equal(run([rule({ wait: '1 day' })], 'oral', ['i', 'nope']).status, 'ask');
+  assert.equal(run([rule({ wait: '1 day' }), rule({ status: 'no' })]).status, 'no');
 });
 
 test('the most restrictive status wins', () => {
@@ -45,8 +47,9 @@ test('the most restrictive status wins', () => {
   assert.equal(run([rule({ status: 'no' })], 'oral', ['i', 'nope']).status, 'no');
 });
 
-test('waits show under ask only, and only from reviewed rules', () => {
+test('waits show under wait or ask, and only from reviewed rules', () => {
   assert.deepEqual(run([rule({ wait: '24 hours' })]).waits, [{ name: 'I', wait: '24 hours' }]);
+  assert.deepEqual(run([rule({ wait: '24 hours' }), rule({ status: 'ask' })]).waits, [{ name: 'I', wait: '24 hours' }]);
   assert.deepEqual(run([rule({ wait: '24 hours' }), rule({ status: 'no' })]).waits, []);
   assert.deepEqual(run([rule({ wait: '24 hours', reviewed: false })]).waits, []);
 });
@@ -54,8 +57,8 @@ test('waits show under ask only, and only from reviewed rules', () => {
 test('sample data gives the expected results', () => {
   const data = JSON.parse(readFileSync(new URL('../data/sample.json', import.meta.url)));
   const got = data.products.map((p) => `${p.name} ${p.route} ${productResult(data, p).status}`);
-  assert.deepEqual(got, ['Samplex 200 oral no', 'Trialol oral ask', 'Placebex oral ok', 'Mockamol oral ask',
-    'Demozine oral ask', 'Dropex oral no', 'Dropex eye ok', 'Limitol oral ask', 'Notex oral ok']);
+  assert.deepEqual(got, ['Samplex 200 oral no', 'Trialol oral wait', 'Placebex oral ok', 'Mockamol oral ask',
+    'Demozine oral ask', 'Dropex oral no', 'Dropex eye ok', 'Limitol oral ok', 'Notex oral ok']);
 });
 
 test('search finds brands, ingredients and aliases', () => {
@@ -78,9 +81,10 @@ test('Table A1 draft rules are well formed and behave', async () => {
 
   const approved = { ...table, entries: table.entries.map((e) => ({ ...e, reviewed: true })) };
   const expected = [['omeprazole', 'oral', 'ok'], ['omeprazole', 'injection', 'ask'], ['paracetamol', 'oral', 'ok'],
-    ['loratadine', 'oral', 'ok'], ['aspirin', 'oral', 'ask'], ['temazepam', 'oral', 'ask'], ['sumatriptan', 'oral', 'no'], ['codeine', 'oral', 'no'],
+    ['loratadine', 'oral', 'ok'], ['aspirin', 'oral', 'ok'], ['temazepam', 'oral', 'wait'],
+    ['fluoxetine', 'oral', 'ask'], ['digoxin', 'oral', 'ask'], ['sildenafil', 'oral', 'wait'], ['sumatriptan', 'oral', 'no'], ['codeine', 'oral', 'no'],
     ['pilocarpine', 'eye', 'no'], ['acetazolamide', 'oral', 'no'], ['mefloquine', 'oral', 'no'],
-    ['amoxicillin', 'oral', 'ask'], ['amoxicillin', 'injection', 'no'], ['budesonide', 'inhaled', 'ok'],
+    ['amoxicillin', 'oral', 'wait'], ['amoxicillin', 'injection', 'no'], ['budesonide', 'inhaled', 'ok'],
     ['budesonide', 'oral', 'no'], ['chloramphenicol', 'eye', 'ask']];
   for (const [id, route, status] of expected) assert.equal(get(approved, id, route), status, `${id} ${route}`);
 });

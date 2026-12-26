@@ -24,11 +24,10 @@ Search by brand or ingredient, then read one result. Works offline after unlocki
 
 ## Capabilities and Constraints
 
-- Three results: acceptable, Ask DAME, not acceptable.
-- Acceptable only when Table A1 states no wait or condition. Acceptable with a wait or condition
-  shows Ask DAME with the wait and the source wording. Exception: NSAIDs and non-sedating
-  antihistamines show Acceptable with the condition clearly noted.
-- Anything unknown, unmapped, uncertain, or with a dose or route that cannot be checked is Ask DAME.
+- Four results: acceptable, wait, Ask DAME, not acceptable.
+- Acceptable shows any condition or dose limit with it. A waiting period shows Wait, not Acceptable.
+- Ask DAME only when the app cannot make the call.
+- Anything unknown, unmapped, uncertain, or with a route that cannot be checked is Ask DAME.
 - A combination product takes the most restrictive status of its ingredients.
 - Grounding periods are shown only where the source states them clearly.
 - Every result shows source wording, rule version and medicine data date.
