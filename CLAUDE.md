@@ -36,6 +36,7 @@ sold or marketed. Build our own design and code; copy nothing from that site.
 - index.html, styles.css, js/app.js: search and result screens on data/sample.json.
 - js/vault.js: unlocks data/meds.enc with a passphrase (PBKDF2 + AES-GCM).
 - scripts/encrypt.mjs: builds data/meds.enc from a JSON file.
+- js/photo.js: photo of the box (see Extras).
 - sw.js, manifest.webmanifest: offline support.
 - docs/design/clean.html: current design mockup. Plain JS, no build step.
 Run locally: python3 -m http.server 8000, then http://localhost:8000
@@ -115,9 +116,15 @@ Built 2026-12-26: earliest fly time, My cupboard, medication log, same-group alt
 - Cupboard and log are in localStorage on the device only. No sync.
 - Alternatives skip "Others" groups and "Coughs and cold".
 
+Photo of the box (built 2026-12-26, not yet tried with a real key):
+- Claude Haiku 5.5 reads the name, ingredients, strength and form. The owner's API key is typed into each
+  phone (localStorage) and never committed. Needs signal; the rest works offline.
+- It only suggests entries, shown without status. The pilot taps one before seeing a result.
+- If the box lists an ingredient the tapped entry lacks, the result is "Ask DAME" (or stays "Not
+  acceptable"), and it cannot be saved or logged.
+- Name matching is on whole words. No fuzzy matching.
+
 To do, agreed with the owner:
-- Photo of the box, using Claude (start with Haiku; check current pricing first). Key typed into each
-  phone and kept there. It only suggests matches; the pilot taps one before seeing a result.
 - Last: subtle animations using Emil Kowalski's skills (github.com/emilkowalski/skills). Status never
   delayed, nothing animates while typing, respect reduced motion.
 

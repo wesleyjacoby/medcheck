@@ -28,6 +28,8 @@
     <section id="search" hidden>
       <h1 class="brand"><img src="icon.svg" alt="" width="42" height="42">Fit to fly?</h1>
       <input id="q" type="search" aria-label="Brand or ingredient" placeholder="Brand or ingredient" autocomplete="off">
+      <button type="button" id="shoot" class="secondary">Photo of the box</button>
+      <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       <h2 id="listTitle" hidden></h2>
       <ul id="results" class="group" hidden></ul>
       <p id="more" class="dim" hidden>More matches than shown. Keep typing.</p>
@@ -37,6 +39,8 @@
     <section id="detail" hidden></section>
     <section id="cupboard" hidden></section>
     <section id="log" hidden></section>
+    <section id="photo" hidden></section>
+    <section id="setup" hidden></section>
 
     <footer>Reference only. Not clearance to fly. Your DAME decides.<br><span id="meta"></span></footer>
   </main>

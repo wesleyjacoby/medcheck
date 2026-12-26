@@ -1,3 +1,4 @@
+import { MATCH_LIMIT, PhotoError, matchBox, readBox, shrink } from './photo.js';
 import { LABEL, SEARCH_LIMIT, alternatives, productKey, productResult, search, signature } from './rules.js';
 import { createStore } from './store.js';
 import { flyTimes } from './waits.js';
@@ -33,13 +34,14 @@ const LINE = {
   ok: 'No wait or condition stated.',
 };
 const RECENT = 'medcheck-recent';
+const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
 let origin = 'search'; // where the back button on a result returns to
 // Reading localStorage itself can throw when storage is blocked.
 const store = createStore({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) });
 
 function show(id) {
-  for (const s of ['unlock', 'search', 'detail', 'cupboard', 'log']) $(s).hidden = s !== id;
+  for (const s of ['unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
 
@@ -163,10 +165,13 @@ function alternativesSection(product) {
   ]);
 }
 
-function openDetail(name, form, result) {
+// "missing" lists ingredients read from a box that this entry does not have. It can only make a
+// result stricter, never more acceptable.
+function openDetail(name, form, result, missing = []) {
+  if (missing.length && result.status !== 'no') result = { ...result, status: 'ask', waits: [], notes: [] };
   const { status, parts, waits, notes = [], strength } = result;
   const key = `${name}|${form}`;
-  const back = backButton(origin === 'cupboard' ? 'My cupboard' : origin === 'log' ? 'Medication log' : 'Search',
+  const back = backButton({ cupboard: 'My cupboard', log: 'Medication log', photo: 'Photo matches' }[origin] ?? 'Search',
     () => open_(origin));
   const heading = el('h1', null, name);
   heading.tabIndex = -1;
@@ -181,8 +186,13 @@ function openDetail(name, form, result) {
       el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
       ...notes.map((n) => el('b', null, n)))) : null);
   const known = parts.length > 0;
-  $('detail').replaceChildren(back, heading, el('p', 'dim', form), strength ? el('p', 'dim', strength) : '', block,
-    ...(known ? [...doseSection(key, result), ...cupboardButton(key, result), ...alternativesSection(productFor(key))] : []),
+  const fromPhoto = origin !== 'photo' ? null : el('p', 'warn', missing.length
+    ? `The box lists ${missing.join(', ')}, which is not in this entry. It may be a different medicine.`
+    : 'Found from a photo. Check the name, strength and ingredients against your box.');
+  // Nothing can be saved or logged under an entry that may not be the medicine in hand.
+  const actions = known && !missing.length;
+  $('detail').replaceChildren(back, heading, el('p', 'dim', form), strength ? el('p', 'dim', strength) : '', fromPhoto ?? '', block,
+    ...(actions ? [...doseSection(key, result), ...cupboardButton(key, result), ...alternativesSection(productFor(key))] : []),
     ...(known
       ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))]
       : [el('p', null, 'Not in this data.')]));
@@ -209,6 +219,90 @@ const productItem = (p) => item(p.name, p.form ?? '', productResult(data, p),
   data.products.filter((other) => other.name === p.name).length > 1);
 const missingItem = (name, form, title) => item(title ?? name, form, { status: 'ask', parts: [], waits: [] });
 
+const photoKey = () => {
+  try { return localStorage.getItem(API_KEY) ?? ''; }
+  catch { return ''; }
+};
+
+function renderSetup(message = '') {
+  const input = el('input');
+  input.id = 'apikey';
+  input.type = 'password';
+  input.autocomplete = 'off';
+  const label = el('label', null, photoKey() ? 'Replace the key' : 'Anthropic API key');
+  label.htmlFor = input.id;
+  const said = el('p', 'warn', message);
+  said.setAttribute('role', 'status');
+  const form = el('form', 'group dose spaced', label, input, el('button', 'primary', 'Save on this phone'), said);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const value = input.value.trim();
+    if (!value) { said.textContent = 'Paste or type the key first.'; return; }
+    try { localStorage.setItem(API_KEY, value); }
+    catch { said.textContent = NOT_SAVED; return; }
+    open_('search');
+  };
+  $('setup').replaceChildren(backButton('Search', () => open_('search')), el('h1', null, 'Photo key'),
+    el('p', 'spaced', 'Reading a box uses your own Anthropic API key. It is kept on this phone only and costs a fraction of a US cent per photo. Set a monthly spend limit on the account.'),
+    el('p', 'spaced', 'The photo is sent to Anthropic to be read. Photograph the box, not a pharmacy label with your name on it.'),
+    form,
+    photoKey() ? textButton('Remove the key from this phone', () => {
+      localStorage.removeItem(API_KEY);
+      renderSetup('Key removed.');
+    }, 'secondary') : '');
+}
+
+// Suggestions carry no status: the pilot picks the entry that matches the box first.
+function suggestion({ product, missing }) {
+  const names = (product.ingredients ?? []).map((id) => data.ingredients[id]?.name ?? id).join(', ');
+  const form = product.form ?? '';
+  const button = el('button', 'item',
+    el('span', 'text', el('b', null, product.name),
+      el('small', null, [form, names].filter(Boolean).join(' · ')),
+      product.strength ? el('small', 'plain', product.strength) : null),
+    icon('next'));
+  button.onclick = () => {
+    const result = productResult(data, product);
+    if (result.parts.length && !missing.length) remember(productKey(product));
+    origin = 'photo';
+    openDetail(product.name, form, result, missing);
+  };
+  return el('li', null, button);
+}
+
+function photoScreen(...content) {
+  $('photo').replaceChildren(backButton('Search', () => open_('search')), el('h1', null, 'Photo of the box'),
+    ...content,
+    textButton('Take another photo', () => $('camera').click(), 'secondary'));
+}
+
+let reading = 0; // only the latest photo may write to the screen
+async function readPhoto(file) {
+  const mine = ++reading;
+  const said = el('p', 'spaced', 'Reading the photo...');
+  said.setAttribute('role', 'status');
+  photoScreen(said);
+  show('photo');
+  try {
+    const box = await readBox(photoKey(), await shrink(file));
+    if (mine !== reading) return;
+    const { matches, total } = matchBox(data, box);
+    const read = el('div', 'group read',
+      el('p', 'dim', 'Read from your box'), el('p', null, el('b', null, box.name)),
+      el('p', null, box.ingredients.join(', ') || 'No ingredients could be read.'),
+      box.strength ? el('p', 'dim', box.strength) : null);
+    photoScreen(read, ...(matches.length
+      ? [el('h2', null, 'Tap the one that matches your box'), el('ul', 'group', ...matches.map(suggestion)),
+        total > MATCH_LIMIT ? el('p', 'dim aside', 'More matches than shown. Search by name if yours is missing.') : null,
+        el('p', 'dim aside', 'None of them? Treat it as Ask DAME, or search by name.')]
+      : [el('h2', null, 'No match'), el('ul', 'group', missingItem(box.name, box.form, `"${box.name}" not found`))]
+    ).filter(Boolean));
+  } catch (error) {
+    if (mine !== reading) return;
+    photoScreen(el('p', 'warn', error instanceof PhotoError ? error.message : 'Something went wrong. Type the name instead.'));
+  }
+}
+
 const changed = () => store.cupboard().filter((e) => signature(resultFor(e.key)) !== e.sig);
 
 function renderLinks() {
@@ -220,7 +314,8 @@ function renderLinks() {
   };
   document.querySelector('.links').replaceChildren(el('ul', null,
     link('My cupboard', count ? `${count} changed since you saved ${count > 1 ? 'them' : 'it'}` : null, 'cupboard'),
-    link('Medication log', null, 'log')));
+    link('Medication log', null, 'log'),
+    link('Photo key', photoKey() ? null : 'Needed to use a photo', 'setup')));
 }
 
 function renderCupboard() {
@@ -260,7 +355,8 @@ function open_(screen) {
   origin = screen;
   if (screen === 'cupboard') renderCupboard();
   else if (screen === 'log') renderLog();
-  else renderList();
+  else if (screen === 'setup') renderSetup();
+  else if (screen === 'search') renderList();
   show(screen);
 }
 
@@ -298,6 +394,12 @@ function start(loaded) {
 }
 
 $('q').addEventListener('input', renderList);
+$('shoot').onclick = () => (photoKey() ? $('camera').click() : open_('setup'));
+$('camera').onchange = () => {
+  const [file] = $('camera').files;
+  $('camera').value = ''; // so the same photo can be chosen again
+  if (file) readPhoto(file);
+};
 
 async function boot() {
   const res = await fetch('data/meds.enc');
