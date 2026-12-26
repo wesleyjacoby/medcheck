@@ -39,7 +39,7 @@ sold or marketed. Build our own design and code; copy nothing from that site.
 - sw.js, manifest.webmanifest: offline support.
 - docs/design/clean.html: current design mockup. Plain JS, no build step.
 Run locally: python3 -m http.server 8000, then http://localhost:8000
-Tests: node --test tests/rules.test.mjs
+Tests: node --test tests/*.test.mjs
 
 ## Data shape
 See data/sample.json; the logic is in js/rules.js, tests in tests/.
@@ -92,9 +92,13 @@ The app is restyled to docs/design/clean.html and the data shape handles wait, r
    and later issues may exist.
    Original task: Turn Table A1 into rules and map ingredients to them. Exact matches only; list every uncertain
    mapping for the owner to review. Unreviewed = "ask".
-3. Merge, encrypt, test offline on the phone. Apply the brand rules in table-a1.json (not acceptable by
-   brand name; no code reads them yet). Show each product's strength on the result, so it can
-   be compared with a dose limit.
+3. In progress. Build: python3 scripts/mpr-to-json.py private/mpr-*.xlsx, then node scripts/build-data.mjs
+   (writes private/meds.json), then node scripts/encrypt.mjs private/meds.json (owner types the passphrase).
+   - rules/ALIASES.md lists register names that look like a rule ingredient (salts, spellings). Owner
+     approves; approval is reviewed: true in rules/register-aliases.json, then rebuild.
+   - Brand, inhaler combination and "only on its own" rules are applied by build-data.mjs.
+   - Fail closed: unread text, sources that disagree, or an unconfirmed form show Ask DAME.
+   - Still to do: approve matches, encrypt, publish, test offline on the phone.
 
 Decided:
 - Dose limits show Acceptable and quote the limit (changed 2026-12-26).

@@ -58,7 +58,7 @@ function ingredientBlock(part) {
 }
 
 function openDetail(name, form, result) {
-  const { status, parts, waits, notes = [] } = result;
+  const { status, parts, waits, notes = [], strength } = result;
   const back = el('button', 'back', icon('back'), 'Search');
   back.onclick = () => { renderList(); show('search'); };
   const heading = el('h1', null, name);
@@ -73,7 +73,7 @@ function openDetail(name, form, result) {
     notes.length ? el('div', 'panel cond', icon('info'), el('div', null,
       el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
       ...notes.map((n) => el('b', null, n)))) : null);
-  $('detail').replaceChildren(back, heading, el('p', 'dim', form), block,
+  $('detail').replaceChildren(back, heading, el('p', 'dim', form), strength ? el('p', 'dim', strength) : '', block,
     ...(parts.length
       ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))]
       : [el('p', null, 'Not in this data.')]));

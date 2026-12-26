@@ -50,7 +50,7 @@ export function productResult(data, product) {
   const notes = status === 'ok' || status === 'wait'
     ? unique(parts.flatMap((p) => p.notes.map((n) => (parts.length > 1 ? `${p.name}: ${n}` : n))))
     : [];
-  return { status, parts, waits, notes };
+  return { status, parts, waits, notes, strength: product.strength };
 }
 
 export const productKey = (p) => `${p.name}|${p.form ?? ''}`;
@@ -59,8 +59,11 @@ export function search(data, query) {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
   const has = (text) => text.toLowerCase().includes(q);
-  return data.products.filter((p) => has(p.name) || (p.ingredients ?? []).some((id) => {
+  const found = data.products.filter((p) => has(p.name) || (p.ingredients ?? []).some((id) => {
     const ing = data.ingredients[id];
     return ing && [ing.name, ...(ing.aliases ?? [])].some(has);
   }));
+  // Names that start with what was typed come first, then other name matches, then ingredient matches.
+  const rank = (p) => (p.name.toLowerCase().startsWith(q) ? 0 : has(p.name) ? 1 : 2);
+  return found.sort((a, b) => rank(a) - rank(b));
 }

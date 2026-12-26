@@ -53,6 +53,7 @@ svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.25
 .panel.cond b { font-size:18px; line-height:1.35; }
 .panel.cond b + b { margin-top:8px; }
 .ing { padding:14px 0; }
+.top > span:first-child::first-letter { text-transform:uppercase; }
 .top { display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:600; margin-bottom:4px; }
 .chip { font-size:12px; font-weight:800; text-transform:uppercase; border-radius:99px; padding:4px 10px; white-space:nowrap; }
 .dim, .ing p { font-size:15px; }

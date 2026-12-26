@@ -1,5 +1,5 @@
 // Network first, cached copy when offline.
-const CACHE = 'medcheck-v4';
+const CACHE = 'medcheck-v5';
 const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/rules.js', 'js/vault.js', 'manifest.webmanifest', 'icon.svg', 'data/sample.json',
   'fonts/atkinson-hyperlegible-next-latin.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext.woff2'];
 
