@@ -1,0 +1,27 @@
+:root { --bg:#17191C; --panel:#23262B; --line:#3A3F46; --text:#F1F2F3; --dim:#B4BAC2;
+  --no:#FF6B5E; --ask:#FFB627; --ok:#4FD18B; color-scheme:dark; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--text); font:18px/1.45 Barlow, system-ui, sans-serif; }
+main { max-width:480px; margin:0 auto; padding:32px 20px; min-height:100dvh; display:flex; flex-direction:column; }
+h1 { font-size:22px; letter-spacing:.08em; margin:0 0 20px; }
+h2 { font-size:32px; margin:0 0 4px; }
+label { display:block; font-size:15px; color:var(--dim); margin:12px 0 8px; }
+input { width:100%; height:56px; padding:0 16px; font:inherit; color:var(--text); background:#0B0C0E;
+  border:1px solid #6B737D; border-radius:8px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+form button { width:100%; height:56px; margin-top:20px; border:0; border-radius:8px; background:var(--text); color:var(--bg); font-weight:600; }
+ul { list-style:none; margin:16px 0; padding:0; display:grid; gap:10px; }
+li button { width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px;
+  background:var(--panel); border:0; border-radius:8px; text-align:left; font-weight:600; }
+.chip { font-size:13px; padding:5px 9px; border-radius:4px; white-space:nowrap; color:#17191C; }
+.no { background:var(--no); } .ask { background:var(--ask); } .ok { background:var(--ok); }
+.back { background:none; border:0; padding:0; min-height:44px; align-self:flex-start; }
+.status { margin:12px 0 20px; min-height:180px; border-radius:10px; color:#17191C; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; padding:16px; }
+.status strong { font-size:44px; line-height:1.1; }
+.row { border-top:1px solid var(--line); padding:14px 0; }
+.dim, footer { color:var(--dim); font-size:15px; }
+.banner { border:1px dashed var(--dim); padding:6px 10px; font-size:14px; text-align:center; }
+#error { color:var(--no); }
+footer { margin-top:auto; padding-top:24px; }

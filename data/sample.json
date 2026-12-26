@@ -1,0 +1,15 @@
+{
+  "meta": { "sample": true, "rules": "Sample rules", "date": "n/a" },
+  "ingredients": {
+    "a": { "name": "Ingredient A", "status": "no", "source": "Sample wording." },
+    "b": { "name": "Ingredient B", "status": "ok", "source": "Sample wording." },
+    "c": { "name": "Ingredient C", "status": "ask", "source": "Sample wording." },
+    "d": { "name": "Ingredient D", "status": "ok", "grounding": "24 hours (sample)", "source": "Sample wording." }
+  },
+  "products": [
+    { "name": "Samplex 200", "ingredients": ["a", "b"] },
+    { "name": "Demozine", "ingredients": ["c"] },
+    { "name": "Trialol", "ingredients": ["d"] },
+    { "name": "Mockamol", "ingredients": ["b", "unmapped"] }
+  ]
+}

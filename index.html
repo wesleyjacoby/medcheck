@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17191C">
+  <title>Fit to fly?</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <p id="banner" class="banner" hidden>SAMPLE DATA: invented medicines</p>
+
+    <form id="unlock" hidden>
+      <h1>FIT TO FLY?</h1>
+      <label for="user">Name</label>
+      <input id="user" name="username" autocomplete="username" value="medcheck">
+      <label for="pass">Passphrase</label>
+      <input id="pass" name="password" type="password" autocomplete="current-password" required>
+      <button>Unlock</button>
+      <p id="error" role="alert"></p>
+    </form>
+
+    <section id="search" hidden>
+      <h1>FIT TO FLY?</h1>
+      <label for="q">Brand or ingredient</label>
+      <input id="q" type="search" placeholder="Start typing" autocomplete="off">
+      <ul id="results"></ul>
+    </section>
+
+    <section id="detail" hidden></section>
+
+    <footer id="meta">Reference only; your DAME decides.</footer>
+  </main>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

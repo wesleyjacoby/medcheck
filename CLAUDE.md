@@ -1,0 +1,77 @@
+# Medcheck: handover
+
+Personal web app that checks whether a medicine is acceptable for flying duties under SACAA rules. Inspired by skyscript.co.za, simpler, never to be
+sold or marketed. Build our own design and code; copy nothing from that site.
+
+## How to work
+- Propose a plan and agree it before writing code. Ask when a decision is open.
+- Give complete files, not fragments. Flag uncertainty instead of guessing.
+- Be direct and honest. Disagree when something is a bad idea.
+- UI copy: plain language, no em dashes.
+
+## Safety rules (do not relax these)
+1. Not found, unmapped or uncertain ALWAYS shows "Ask DAME". Never default to acceptable.
+2. A combination product takes the most restrictive status of its ingredients.
+3. Show a grounding period only where Table A1 states one clearly. Never invent or infer a number.
+4. Every result shows the source wording, the rule version and the date of the medicine data.
+5. It is a reference, not clearance to fly. The DAME decides.
+6. Sample data uses invented medicines and is labelled on screen.
+7. A rule can depend on dose and route (a tablet and an eye drop of the same ingredient can differ).
+   Any dose or route we can't check shows "Ask DAME".
+8. Red, amber and green only ever mean medicine status.
+
+## Sources
+- Rules: SA-CATS 67, technical standard 67.00.9, Table A1 (Medication List Guidelines), columns
+  acceptable / unacceptable / comments, grouped by body system or class.
+  Latest replacement found: SA-CATS 2 of 2025, effective 20 June 2025 (verify nothing newer):
+  https://caasanwebsitestorage.blob.core.windows.net/legal-documents/Document%20SA-CATS%202%20of%202025.pdf
+  The owner keeps a copy in private/.
+  The source has typos (e.g. "Phenlybutazone", and "Grinesatron" for granisetron), so ingredients
+  need aliases. Aliases are an explicit list that the owner reviews, never fuzzy matching.
+- Medicines: SAHPRA register (about 21,000 entries, brand and ingredients):
+  https://medapps.sahpra.org.za:6006/Pro
+  Herbal and supplement coverage is not assumed.
+
+## What exists
+- index.html, styles.css, js/app.js: search and result screens on data/sample.json.
+- js/vault.js: unlocks data/meds.enc with a passphrase (PBKDF2 + AES-GCM).
+- scripts/encrypt.mjs: builds data/meds.enc from a JSON file.
+- sw.js, manifest.webmanifest: offline support.
+- docs/design/clean.html: current design mockup. Plain JS, no build step.
+Run locally: python3 -m http.server 8000, then http://localhost:8000
+
+## Data shape
+See data/sample.json. status is "ok", "ask" or "no". A rule belongs to an ingredient; products list
+ingredient ids. An ingredient with no rule counts as "ask".
+This shape does not yet handle dose, route or aliases; it has to change before real rules go in.
+
+## Hosting and privacy
+- GitHub Pages, public repo. Only the encrypted data is committed.
+- NEVER commit private/, raw scraped data, the unencrypted medicine file, the passphrase or an API key.
+  Git keeps history.
+- The unlocked key is kept on the device (IndexedDB, non-extractable). The unlock form uses
+  username + current-password fields so phone password managers can save it.
+
+## Next, in order
+1. Restyle the app to docs/design/clean.html (approved): clean, simple, easy to read, lightly polished.
+   Light or dark following the phone. Atkinson Hyperlegible Next, self-hosted. Soft cards, one blue for
+   branding and links. One large solid status block with a symbol, the words and the wait inside it.
+   Labels: ACCEPTABLE, ASK DAME, NOT ACCEPTABLE. Recent searches on the search screen, stored only on
+   the device; status is worked out afresh each time, never stored.
+   Green only when Table A1 states no wait or condition; otherwise ASK DAME with the wait shown.
+2. Scraper for SAHPRA. Inspect how the page loads records first. Check robots.txt and terms. Slow
+   (one request at a time, several seconds apart), resumable, run once, output to private/.
+3. Turn Table A1 into rules and map ingredients to them. Exact matches only; list every uncertain
+   mapping for the owner to review. Unreviewed = "ask".
+4. Merge, encrypt, test offline on the phone.
+
+## Later
+- Last: subtle animations using Emil Kowalski's skills (github.com/emilkowalski/skills). Status never
+  delayed, nothing animates while typing, respect reduced motion.
+- Source row: show the exact Table A1 wording (do with step 3).
+- Earliest fly time from last dose.
+- Table alternatives in the same category (to raise with DAME or pharmacist, not advice).
+- My cupboard, flagged when a status changes after a data update.
+- Medication log, stored only on the device.
+- Barcode scan (link each box on first use).
+- Photo scan of packaging (online, API key stays on device or behind a server function).

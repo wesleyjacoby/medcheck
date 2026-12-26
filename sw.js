@@ -1,0 +1,24 @@
+// Network first, cached copy when offline.
+const CACHE = 'medcheck-v1';
+const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/rules.js', 'js/vault.js', 'manifest.webmanifest', 'icon.svg', 'data/sample.json'];
+
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(FILES);
+  // Cached even when missing (404), so sample mode also works offline.
+  await cache.put('data/meds.enc', await fetch('data/meds.enc'));
+})()));
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const res = await fetch(e.request);
+      if (res.ok) await cache.put(e.request, res.clone());
+      return res;
+    } catch {
+      return (await cache.match(e.request)) ?? Response.error();
+    }
+  })());
+});
