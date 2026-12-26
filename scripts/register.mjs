@@ -7,12 +7,18 @@ export const norm = (s) => clean(s).toLowerCase().replace(/^[\s,;:+.&*-]+|[\s,;:
 // A strength such as "150,0 mg", "2 000 mg" or "0,1 % m/v".
 const AMOUNT = /(?<![A-Za-z0-9,.-])\d+(?:[ ]\d{3})*(?:[.,]\d+)?\s*(?:micrograms?|mega units|million units|mcg|µg|μg|ug|mg|g|ml|mmol|i\.u\.|iu|units?|u|%)(?![A-Za-z])(?:\s*(?:m\/v|m\/m|v\/v|w\/v|w\/w))?(?:\s*\/\s*(?:\d+(?:[.,]\d+)?\s*)?(?:ml|g|dose|actuation))?/gi;
 
+// Packet wording the register types in front of the ingredient, including its misspellings.
+const HEADER = /^E(?:ACHE?|CAH)\b.*?\b(?:CONTAINS?|CONAINS?|CONTIANS?|CONTAINA|DELIVERS?)(?![A-Za-z])\s*[:;]?\s*/i;
+const PACKET = /^(?:tablets?|capsules?|caplets?|syrup|powder|solution)\b\s*:?\s*(?!of\b)(?=[A-Za-z])/i;
+// The letter O typed for a zero inside an amount, as in "1O MG".
+const LETTER_O = /(?<=\d[Oo]*)[Oo](?=[Oo\d]*\s*(?:mg|mcg|g|ml)\b)/gi;
+
 // Splits register free text into ingredient names. complete is false if any text was left over.
 export function parseIngredients(text) {
   let body = clean(text);
   if (!body || /^(none|null)$/i.test(body)) return { names: [], complete: false, empty: true };
-  body = body.replace(/^E(?:ACH|CAH)\b.*?\b(?:CONTAINS?|DELIVERS?)\b\s*:?/i, '').replace(/^\d+(?:[.,]\d+)?\s*(?:ml|g)\b/i, '')
-    .replace(/[()[\]]/g, ' ');
+  body = body.replace(HEADER, '').replace(/^\d+(?:[.,]\d+)?\s*(?:ml|g)\b/i, '').trim().replace(PACKET, '')
+    .replace(LETTER_O, '0').replace(/[()[\]]/g, ' ');
   const pieces = body.split(AMOUNT).map(norm);
   const tail = pieces.pop();
   const names = [];

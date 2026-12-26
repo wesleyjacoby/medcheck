@@ -315,5 +315,7 @@
   {"from":"zinc sulphate monohydrate a","to":"zinc","products":1,"reviewed":true},
   {"from":"ziprasidone mesylate","to":"ziprasidone","products":1,"reviewed":true},
   {"from":"zolpidem equivalent to zolpidem tartrate","to":"zolpidem","products":1,"reviewed":true},
-  {"from":"zuclopenthixol acetate","to":"zuclopenthixol","products":1,"reviewed":true}
+  {"from":"zuclopenthixol acetate","to":"zuclopenthixol","products":1,"reviewed":true},
+  {"from":"cefadroxil monohydrate","to":"cefadroxil","products":1,"reviewed":true},
+  {"from":"chloroquine sulphate a","to":"chloroquine","products":1,"reviewed":true}
 ]

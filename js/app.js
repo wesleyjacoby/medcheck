@@ -33,7 +33,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 10; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 11; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -173,7 +173,10 @@ function doseSection(key, result) {
   const add = textButton('Add to medication log', () => {
     const at = new Date(fields[0].input.value);
     if (Number.isNaN(at.getTime())) { said.textContent = 'Enter a date and time first.'; return; }
-    said.textContent = store.addDose(key, at) ? `Logged for ${when(at)}.` : NOT_SAVED;
+    // Only a "wait" result has a fly time, so say so rather than leave the pilot expecting one.
+    const after = status === 'ok' ? ' No waiting period is stated, so there is no fly time.'
+      : status === 'wait' ? '' : ' Logging it does not clear you to fly.';
+    said.textContent = store.addDose(key, at) ? `Logged for ${when(at)}.${after}` : NOT_SAVED;
   }, 'secondary');
   return [el('h2', null, status === 'wait' ? 'Your dose' : 'Medication log'),
     el('div', 'group dose', ...fields.flatMap((f) => f.nodes), add, said)];

@@ -34,3 +34,11 @@ test('route is only given when nothing contradicts it', () => {
   assert.equal(routeAndForm('X', 'EACH 5 ml SOLUTION CONTAINS').route, null);
   assert.equal(routeAndForm('X', '', ['TAB', 'INJ']).route, null);
 });
+
+test('packet wording and a letter O for a zero are taken off the ingredient', () => {
+  for (const text of ['TABLET\nLORATADINE 1O MG', 'EACH 5 ml SYRUP CONAINS\nLORATADINE 5 mg', 'TABLET: LORATADINE 10 mg']) {
+    assert.deepEqual(parseIngredients(text).names, ['loratadine'], text);
+    assert.equal(parseIngredients(text).complete, true);
+  }
+  assert.deepEqual(parseIngredients('SOLUTION OF IRON 5 mg').names, ['solution of iron']);
+});
