@@ -63,11 +63,19 @@ See data/sample.json; the logic is in js/rules.js, tests in tests/.
 - Dosage form is only on each product's Details page (/Home/Details/?id=secureId).
 - No robots.txt. No ban on automated access seen on the SAHPRA disclaimer page.
 
+## Data on hand (2026-12-26)
+- private/sahpra/: full register list (21,533 rows, 11 repeated) from scripts/fetch-sahpra.mjs.
+  Status includes the typo "Registrered". 1,791 registered products have no ingredient.
+- private/mpr-2026-12-11.xlsx: Health Department Database of Medicine Prices
+  (https://www.health.gov.za/nhi-pee/). Ingredients, strength, dosage form code. Join on registration
+  number. Covers about half the registered products and fills 763 of the missing ingredients.
+  Combination ingredients are on continuation rows.
+- If the two sources disagree on ingredients, treat as "ask" until reviewed.
+
 ## Next, in order
 The app is restyled to docs/design/clean.html and the data shape handles wait, route, dose and aliases.
-1. Scraper for SAHPRA. Inspect how the page loads records first (does it give dosage form/route and
-   strength? is there an export?). Check robots.txt and terms. Slow (one request at a time, several
-   seconds apart), resumable, run once, output to private/.
+1. Done: register list downloaded. Fetch Details pages (for dosage form) only where the price file
+   has none and the form changes the answer.
 2. Turn Table A1 into rules and map ingredients to them. Exact matches only; list every uncertain
    mapping for the owner to review. Unreviewed = "ask".
 3. Merge, encrypt, test offline on the phone.
