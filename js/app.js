@@ -33,7 +33,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 9; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 10; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -45,6 +45,29 @@ function show(id) {
   for (const s of ['unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
+
+// Each screen opened adds a history entry, so the phone's back button returns to the one before.
+let depth = 0;
+const views = []; // views[n] redraws the screen n steps in from the search screen
+function navigate(view) {
+  depth += 1;
+  views.length = depth;
+  views[depth] = view;
+  history.pushState(depth, '');
+  view();
+}
+const goBack = () => history.back();
+function home() {
+  origin = 'search';
+  renderList();
+  show('search');
+}
+addEventListener('popstate', (e) => {
+  if (!data) return;
+  depth = views[e.state] ? e.state : 0;
+  if (depth) views[depth]();
+  else home();
+});
 
 // Only which medicines were opened is stored. Status is always worked out from the current data.
 function recentKeys() {
@@ -175,7 +198,7 @@ function alternativesSection(product) {
     el('ul', 'group', ...options.map((o) => {
       const button = el('button', 'item',
         el('span', 'text', el('b', null, o.name), o.conditional ? el('small', null, 'With conditions') : null), icon('next'));
-      button.onclick = () => { $('q').value = o.name; origin = 'search'; renderList(); show('search'); };
+      button.onclick = () => { $('q').value = o.name; history.go(-depth); };
       return el('li', null, button);
     })),
     el('p', 'dim aside', 'Not advice. They may not treat the same thing. Raise them with your DAME or pharmacist.'),
@@ -188,8 +211,7 @@ function openDetail(name, form, result, missing = []) {
   if (missing.length && result.status !== 'no') result = { ...result, status: 'ask', waits: [], notes: [] };
   const { status, parts, waits, notes = [], strength } = result;
   const key = `${name}|${form}`;
-  const back = backButton({ cupboard: 'My cupboard', log: 'Medication log', photo: 'Photo matches' }[origin] ?? 'Search',
-    () => open_(origin));
+  const back = backButton({ cupboard: 'My cupboard', log: 'Medication log', photo: 'Photo matches' }[origin] ?? 'Search', goBack);
   const heading = el('h1', null, name);
   heading.tabIndex = -1;
   const block = el('div', `status ${status}`,
@@ -226,15 +248,14 @@ function item(name, form, result, showForm, from = 'search') {
     icon('next'));
   button.onclick = () => {
     if (result.parts.length) remember(`${name}|${form}`);
-    origin = from;
-    openDetail(name, form, result);
+    navigate(() => { origin = from; openDetail(name, form, result); });
   };
   return el('li', null, button);
 }
 
 const productItem = (p) => item(p.name, p.form ?? '', productResult(data, p),
   data.products.filter((other) => other.name === p.name).length > 1);
-const missingItem = (name, form, title) => item(title ?? name, form, { status: 'ask', parts: [], waits: [] });
+const missingItem = (name, form, title, from) => item(title ?? name, form, { status: 'ask', parts: [], waits: [] }, false, from);
 
 const photoKey = () => {
   try { return localStorage.getItem(API_KEY) ?? ''; }
@@ -257,9 +278,9 @@ function renderSetup(message = '') {
     if (!value) { said.textContent = 'Paste or type the key first.'; return; }
     try { localStorage.setItem(API_KEY, value); }
     catch { said.textContent = NOT_SAVED; return; }
-    open_('search');
+    goBack();
   };
-  $('setup').replaceChildren(backButton('Search', () => open_('search')), el('h1', null, 'Photo key'),
+  $('setup').replaceChildren(backButton('Search', goBack), el('h1', null, 'Photo key'),
     el('p', 'spaced', 'Reading a box uses your own Anthropic API key. It is kept on this phone only and costs a fraction of a US cent per photo. Set a monthly spend limit on the account.'),
     el('p', 'spaced', 'The photo is sent to Anthropic to be read. Photograph the box, not a pharmacy label with your name on it.'),
     form,
@@ -281,14 +302,13 @@ function suggestion({ product, missing }) {
   button.onclick = () => {
     const result = productResult(data, product);
     if (result.parts.length && !missing.length) remember(productKey(product));
-    origin = 'photo';
-    openDetail(product.name, form, result, missing);
+    navigate(() => { origin = 'photo'; openDetail(product.name, form, result, missing); });
   };
   return el('li', null, button);
 }
 
 function photoScreen(...content) {
-  $('photo').replaceChildren(backButton('Search', () => open_('search')), el('h1', null, 'Photo of the box'),
+  $('photo').replaceChildren(backButton('Search', goBack), el('h1', null, 'Photo of the box'),
     ...content,
     textButton('Take another photo', () => $('camera').click(), 'secondary'));
 }
@@ -299,7 +319,7 @@ async function readPhoto(file) {
   const said = el('p', 'spaced', 'Reading the photo...');
   said.setAttribute('role', 'status');
   photoScreen(said);
-  show('photo');
+  if ($('photo').hidden) navigate(() => show('photo'));
   try {
     const box = await readBox(photoKey(), await shrink(file));
     if (mine !== reading) return;
@@ -312,7 +332,7 @@ async function readPhoto(file) {
       ? [el('h2', null, 'Tap the one that matches your box'), el('ul', 'group', ...matches.map(suggestion)),
         total > MATCH_LIMIT ? el('p', 'dim aside', 'More matches than shown. Search by name if yours is missing.') : null,
         el('p', 'dim aside', 'None of them? Treat it as Ask DAME, or search by name.')]
-      : [el('h2', null, 'No match'), el('ul', 'group', missingItem(box.name, box.form, `"${box.name}" not found`))]
+      : [el('h2', null, 'No match'), el('ul', 'group', missingItem(box.name, box.form, `"${box.name}" not found`, 'photo'))]
     ).filter(Boolean));
   } catch (error) {
     if (mine !== reading) return;
@@ -326,7 +346,7 @@ function renderLinks() {
   const count = changed().length;
   const link = (title, note, screen) => {
     const button = el('button', 'item', el('span', 'text', el('b', null, title), note ? el('small', null, note) : null), icon('next'));
-    button.onclick = () => open_(screen);
+    button.onclick = () => navigate(() => open_(screen));
     return el('li', null, button);
   };
   document.querySelector('.links').replaceChildren(el('ul', null,
@@ -347,7 +367,7 @@ function renderCupboard() {
       textButton('Remove', () => { store.remove(entry.key); renderCupboard(); })));
     return row;
   });
-  $('cupboard').replaceChildren(backButton('Search', () => open_('search')), el('h1', null, 'My cupboard'),
+  $('cupboard').replaceChildren(backButton('Search', goBack), el('h1', null, 'My cupboard'),
     el('p', 'dim', 'Saved on this phone only.'),
     rows.length ? el('ul', 'group spaced', ...rows) : el('p', 'spaced', 'Nothing saved yet. Open a medicine and choose "Save to my cupboard".'));
 }
@@ -360,7 +380,7 @@ function renderLog() {
     row.append(el('div', 'row-actions', textButton('Delete', () => { store.removeDose(entry.key, entry.at); renderLog(); })));
     return row;
   });
-  $('log').replaceChildren(backButton('Search', () => open_('search')), el('h1', null, 'Medication log'),
+  $('log').replaceChildren(backButton('Search', goBack), el('h1', null, 'Medication log'),
     el('p', 'dim', 'Saved on this phone only. Clearing the browser data erases it.'),
     rows.length ? el('ul', 'group spaced', ...rows) : el('p', 'spaced', 'No doses logged. Open a medicine and choose "Add to medication log".'),
     rows.length ? textButton('Delete the whole log', () => {
@@ -373,7 +393,6 @@ function open_(screen) {
   if (screen === 'cupboard') renderCupboard();
   else if (screen === 'log') renderLog();
   else if (screen === 'setup') renderSetup();
-  else if (screen === 'search') renderList();
   show(screen);
 }
 
@@ -407,6 +426,7 @@ function renderList() {
 
 function start(loaded) {
   data = loaded;
+  history.replaceState(0, ''); // a reload starts again at the search screen
   $('banner').hidden = !data.meta.sample;
   $('meta').textContent = `${data.meta.rules}. Medicine data dated ${data.meta.date}.`;
   renderList();
@@ -416,7 +436,7 @@ function start(loaded) {
 $('version').textContent = `Version ${VERSION}.`;
 $('q').addEventListener('input', renderList);
 $('clear').onclick = () => forget();
-$('shoot').onclick = () => (photoKey() ? $('camera').click() : open_('setup'));
+$('shoot').onclick = () => (photoKey() ? $('camera').click() : navigate(() => open_('setup')));
 $('camera').onchange = () => {
   const [file] = $('camera').files;
   $('camera').value = ''; // so the same photo can be chosen again
