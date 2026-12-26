@@ -56,6 +56,13 @@ See data/sample.json; the logic is in js/rules.js, tests in tests/.
 - The unlocked key is kept on the device (IndexedDB, non-extractable). The unlock form uses
   username + current-password fields so phone password managers can save it.
 
+## SAHPRA register (looked at 2026-12-26)
+- Table data: POST https://medapps.sahpra.org.za:6006/Home/getData (DataTables server-side), JSON.
+  About 21,500 rows. Has productName, ingredient (free text with strength), status, reg and licence
+  numbers. Some rows (e.g. newer ones) have ingredient "None": those stay "ask".
+- Dosage form is only on each product's Details page (/Home/Details/?id=secureId).
+- No robots.txt. No ban on automated access seen on the SAHPRA disclaimer page.
+
 ## Next, in order
 The app is restyled to docs/design/clean.html and the data shape handles wait, route, dose and aliases.
 1. Scraper for SAHPRA. Inspect how the page loads records first (does it give dosage form/route and
