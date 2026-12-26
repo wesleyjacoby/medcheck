@@ -1,5 +1,5 @@
 import { MATCH_LIMIT, PhotoError, matchBox, readBox, shrink } from './photo.js';
-import { LABEL, SEARCH_LIMIT, alternatives, productKey, productResult, search, signature } from './rules.js';
+import { LABEL, SEARCH_LIMIT, alternatives, askReasons, productKey, productResult, search, signature } from './rules.js';
 import { createStore } from './store.js';
 import { flyTimes } from './waits.js';
 import { openSaved, unlock } from './vault.js';
@@ -20,6 +20,7 @@ const PATHS = {
   back: '<path d="M15 6l-6 6 6 6"/>',
   next: '<path d="M9 6l6 6-6 6"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
 };
 const icon = (name) => {
   const span = el('span', 'icon');
@@ -33,7 +34,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 11; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 12; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -42,7 +43,7 @@ let origin = 'search'; // where the back button on a result returns to
 const store = createStore({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) });
 
 function show(id) {
-  for (const s of ['unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup']) $(s).hidden = s !== id;
+  for (const s of ['loading', 'unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
 
@@ -55,6 +56,7 @@ function navigate(view) {
   views[depth] = view;
   history.pushState(depth, '');
   view();
+  arrive(false);
 }
 const goBack = () => history.back();
 function home() {
@@ -67,7 +69,22 @@ addEventListener('popstate', (e) => {
   depth = views[e.state] ? e.state : 0;
   if (depth) views[depth]();
   else home();
+  arrive(true);
 });
+
+// Motion is light and never touches a status block: a result is readable at once.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function appear(node, rise = false, duration = 150) {
+  const from = rise && !calm.matches ? { opacity: 0, transform: 'translateY(8px)' } : { opacity: 0 };
+  node.animate?.([from, { opacity: 1, transform: 'none' }], { duration, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+}
+// Going back only fades, so it doesn't fight the phone's own back gesture.
+function arrive(back) {
+  const screen = document.querySelector('main > section:not([hidden])');
+  for (const node of screen?.children ?? []) {
+    if (!node.classList.contains('status')) appear(node, !back, back ? 150 : 220);
+  }
+}
 
 // Only which medicines were opened is stored. Status is always worked out from the current data.
 function recentKeys() {
@@ -163,7 +180,7 @@ function doseSection(key, result) {
           times.proviso ? el('span', null, times.proviso) : null)];
       }));
     };
-    input.oninput = update;
+    input.oninput = () => { update(); appear(out); };
     update();
     const label = el('label', null, from === 'first' ? 'When did you start this course?'
       : from === 'last' ? 'When was your last dose?' : 'When did you take it?');
@@ -177,6 +194,7 @@ function doseSection(key, result) {
     const after = status === 'ok' ? ' No waiting period is stated, so there is no fly time.'
       : status === 'wait' ? '' : ' Logging it does not clear you to fly.';
     said.textContent = store.addDose(key, at) ? `Logged for ${when(at)}.${after}` : NOT_SAVED;
+    appear(said);
   }, 'secondary');
   return [el('h2', null, status === 'wait' ? 'Your dose' : 'Medication log'),
     el('div', 'group dose', ...fields.flatMap((f) => f.nodes), add, said)];
@@ -189,7 +207,8 @@ function cupboardButton(key, result) {
   const button = textButton(label(), () => {
     const done = store.inCupboard(key) ? store.remove(key) : store.save(key, signature(result), shortLabel(result));
     button.textContent = label();
-    said.textContent = done ? '' : NOT_SAVED;
+    said.textContent = !done ? NOT_SAVED : store.inCupboard(key) ? 'Saved.' : 'Removed.';
+    appear(said);
   }, 'secondary');
   return [button, said];
 }
@@ -224,6 +243,8 @@ function openDetail(name, form, result, missing = []) {
       ...waits.flatMap((w) => [
         el('span', null, parts.length > 1 ? `Stated wait, ${w.name}` : 'Stated wait'),
         el('b', null, w.wait)]))) : null,
+    // A photo mismatch has its own warning above the block.
+    ...(status === 'ask' && !missing.length ? askReasons(data, productFor(key)).map((r) => el('p', 'why', r)) : []),
     notes.length ? el('div', 'panel cond', icon('info'), el('div', null,
       el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
       ...notes.map((n) => el('b', null, n)))) : null);
@@ -235,9 +256,7 @@ function openDetail(name, form, result, missing = []) {
   const actions = known && !missing.length;
   $('detail').replaceChildren(back, heading, el('p', 'dim', form), strength ? el('p', 'dim', strength) : '', fromPhoto ?? '', block,
     ...(actions ? [...doseSection(key, result), ...cupboardButton(key, result), ...alternativesSection(productFor(key))] : []),
-    ...(known
-      ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))]
-      : [el('p', null, 'Not in this data.')]));
+    ...(known ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))] : []));
   show('detail');
   heading.focus({ preventScroll: true });
 }
@@ -424,6 +443,7 @@ function renderList() {
   $('listTitle').hidden = $('results').hidden = !items.length;
   $('more').hidden = !more;
   $('clear').hidden = !recent;
+  document.querySelector('.links').hidden = query.length >= 2; // only results while searching
   $('results').replaceChildren(...items);
 }
 
@@ -437,6 +457,8 @@ function start(loaded) {
 }
 
 $('version').textContent = `Version ${VERSION}.`;
+$('shoot').prepend(icon('camera'));
+document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show the pressed state
 $('q').addEventListener('input', renderList);
 $('clear').onclick = () => forget();
 $('shoot').onclick = () => (photoKey() ? $('camera').click() : navigate(() => open_('setup')));
@@ -457,10 +479,15 @@ async function boot() {
   $('unlock').onsubmit = async (e) => {
     e.preventDefault();
     $('error').textContent = '';
+    const button = $('unlock').querySelector('button');
+    button.disabled = true;
+    button.textContent = 'Unlocking...'; // deriving the key takes a moment
     try { start(await unlock(bytes, $('pass').value)); }
     catch { $('error').textContent = 'That passphrase did not work.'; }
+    button.disabled = false;
+    button.textContent = 'Unlock';
   };
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-boot().catch(() => { $('meta').textContent = 'Could not load the data. Treat as Ask DAME.'; });
+boot().catch(() => { $('loading').hidden = true; $('meta').textContent = 'Could not load the data. Treat as Ask DAME.'; });

@@ -85,3 +85,13 @@ footer { margin-top:auto; padding-top:24px; color:var(--dim); font-size:13px; }
 .recent .item { flex:1; min-width:0; }
 .remove { flex:none; width:44px; height:44px; margin-right:-10px; display:grid; place-items:center; color:var(--dim); }
 #clear { display:block; margin:4px auto 0; }
+.why { margin-top:10px; font-weight:600; }
+#shoot { display:flex; align-items:center; justify-content:center; gap:8px; }
+#loading { margin-top:24px; text-align:center; }
+.primary:disabled { opacity:.7; }
+.item, .primary, .secondary, .back, .link, .remove { transition:transform 140ms cubic-bezier(.23,1,.32,1), opacity 140ms;
+  -webkit-tap-highlight-color:transparent; }
+.item:active, .primary:active, .secondary:active, .back:active, .link:active, .remove:active { transform:scale(.98); opacity:.7; }
+@media (prefers-reduced-motion:reduce) {
+  .item:active, .primary:active, .secondary:active, .back:active, .link:active, .remove:active { transform:none; }
+}

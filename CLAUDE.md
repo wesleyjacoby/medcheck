@@ -125,8 +125,9 @@ Photo of the box (built 2026-12-26, not yet tried with a real key):
   acceptable"), and it cannot be saved or logged.
 - Name matching is on whole words. No fuzzy matching.
 
-To do, agreed with the owner:
-- Last: subtle animations using Emil Kowalski's skills (github.com/emilkowalski/skills). Status never
-  delayed, nothing animates while typing, respect reduced motion.
+Motion (built 2026-12-26, after Emil Kowalski's skills, github.com/emilkowalski/skills): press feedback,
+short screen fade and rise, fade on confirmations. Status blocks never animate, nothing animates while
+typing, reduced motion keeps fades only.
+- An "Ask DAME" result says why (askReasons in js/rules.js). It explains and never changes a status.
 
 Dropped: barcode scan.

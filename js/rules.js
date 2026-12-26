@@ -55,6 +55,32 @@ export function productResult(data, product) {
   return { status, parts, waits, notes, strength: product.strength };
 }
 
+const MARKERS = {
+  'check:sources': 'The two medicine lists disagree about the ingredients.',
+  'check:unread': 'The app could not read the full ingredient list.',
+};
+
+// Plain words for why a result is "ask". Explains only: the status is worked out above.
+export function askReasons(data, product) {
+  if (!product) return ['This name is not in the medicine data.'];
+  const { status, parts } = productResult(data, product);
+  if (status !== 'ask') return [];
+  const reasons = (product.ingredients ?? []).map((id, i) => {
+    if (parts[i].status !== 'ask') return null;
+    if (MARKERS[id]) return MARKERS[id];
+    const { name } = parts[i];
+    if (id.startsWith('check:')) return `${name}.`;
+    const rules = data.ingredients[id]?.rules ?? [];
+    if (!rules.length) return `The app has no Table A1 rule for ${name}.`;
+    if (!rules.some((r) => r.routes?.includes('any') || r.routes?.includes(product.route))) {
+      return product.route ? `Table A1 has no rule for ${name} in this form.`
+        : 'The app can\'t confirm how this medicine is taken.';
+    }
+    return `Table A1 gives no clear yes or no for ${name}. See the wording below.`;
+  });
+  return unique(reasons.length ? reasons : ['No ingredients are listed for this medicine.']);
+}
+
 export const productKey = (p) => `${p.name}|${p.form ?? ''}`;
 
 export function search(data, query) {
