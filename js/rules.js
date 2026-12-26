@@ -31,6 +31,8 @@ export function ingredientResult(data, id, route) {
     name: ing?.name ?? id,
     status: rules.length ? worst(rules.map(ruleStatus)) : 'ask',
     waits: unique(reviewed.map((r) => r.wait)),
+    // "from" says what a wait is counted from: the last dose, or the first dose of a course.
+    timed: reviewed.filter((r) => r.wait).map((r) => ({ wait: r.wait, ...(r.from && { from: r.from }) })),
     conditions: unique(reviewed.map(conditionText)),
     notes: unique(reviewed.filter((r) => r.status === 'ok').map(conditionText)),
     sources: unique(reviewed.map((r) => r.source)),
@@ -44,7 +46,7 @@ export function productResult(data, product) {
   const status = parts.length ? worst(parts.map((p) => p.status)) : 'ask';
   // A wait is never shown beside "not acceptable": it would suggest waiting is enough.
   const waits = status === 'wait' || status === 'ask'
-    ? parts.flatMap((p) => p.waits.map((wait) => ({ name: p.name, wait })))
+    ? parts.flatMap((p) => p.timed.map((t) => ({ name: p.name, ...t })))
     : [];
   // Conditions that must be read together with an acceptable or waiting result.
   const notes = status === 'ok' || status === 'wait'
@@ -66,4 +68,30 @@ export function search(data, query) {
   // Names that start with what was typed come first, then other name matches, then ingredient matches.
   const rank = (p) => (p.name.toLowerCase().startsWith(q) ? 0 : has(p.name) ? 1 : 2);
   return found.sort((a, b) => rank(a) - rank(b));
+}
+
+// What must match for a saved medicine to count as unchanged.
+export const signature = ({ status, waits = [], notes = [] }) => JSON.stringify([status, waits.map((w) => w.wait), notes]);
+
+const SAME_GROUP = { 'Antihistamines, sedating oral': 'Antihistamines', 'Non-selective beta blockers': 'Beta-receptor blockers' };
+const groupOf = (rule) => SAME_GROUP[rule.group] ?? rule.group;
+
+// Other ingredients in the same Table A1 group that are acceptable by the same route. "Others" groups
+// and "Coughs and cold" hold unrelated medicines, so they are left out. Offered for a conversation, not as advice.
+export function alternatives(data, product) {
+  const { status, parts } = productResult(data, product);
+  if (status === 'ok' || !product.route) return [];
+  const own = new Set(product.ingredients);
+  const groups = new Set((product.ingredients ?? []).filter((_, i) => parts[i].status !== 'ok')
+    .flatMap((id) => (data.ingredients[id]?.rules ?? []).filter((r) => r.reviewed === true && r.group).map(groupOf))
+    .filter((g) => !/^others?\b|^coughs and cold$/i.test(g)));
+  return [...groups].map((group) => ({
+    group,
+    options: Object.keys(data.ingredients)
+      .filter((id) => !own.has(id) && data.ingredients[id].rules.some((r) => r.reviewed === true && r.group && groupOf(r) === group))
+      .map((id) => ingredientResult(data, id, product.route))
+      .filter((r) => r.status === 'ok')
+      .map((r) => ({ name: r.name, conditional: r.notes.length > 0 }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  })).filter((g) => g.options.length);
 }

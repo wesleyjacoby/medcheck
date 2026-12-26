@@ -4,11 +4,11 @@
     "a": { "name": "Ingredient A", "rules": [
       { "routes": ["any"], "status": "no", "reviewed": true, "source": "Sample wording: unacceptable." } ] },
     "b": { "name": "Ingredient B", "aliases": ["Ingredeint B"], "rules": [
-      { "routes": ["any"], "status": "ok", "reviewed": true, "source": "Sample wording: acceptable." } ] },
+      { "routes": ["any"], "status": "ok", "reviewed": true, "group": "Sample pain relief", "source": "Sample wording: acceptable." } ] },
     "c": { "name": "Ingredient C", "rules": [
       { "routes": ["any"], "status": "ok", "reviewed": false, "source": "Sample wording: acceptable." } ] },
     "d": { "name": "Ingredient D", "rules": [
-      { "routes": ["oral"], "status": "ok", "reviewed": true, "wait": "24 hours",
+      { "routes": ["oral"], "status": "ok", "reviewed": true, "wait": "24 hours", "from": "last", "group": "Sample pain relief",
         "source": "Sample wording: may be acceptable. Do not fly for 24 hours after a dose." } ] },
     "e": { "name": "Ingredient E", "rules": [
       { "routes": ["oral"], "status": "no", "reviewed": true, "source": "Sample wording: tablets are unacceptable." },

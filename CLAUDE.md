@@ -107,13 +107,18 @@ Decided:
   to review. Unreviewed = "ask".
 - Ranges such as "24-48 hours" are shown exactly as written, never reduced to one number.
 
-## Later
+## Extras
+Built 2026-12-26: earliest fly time, My cupboard, medication log, same-group alternatives.
+- Wait rules carry from: "last" (count from the last dose) or "first" (from starting a course), a
+  reading of the table wording. A wait with a new wording gets no time until js/waits.js reads it.
+- Fly times show only when the result is "Wait". Ranges show both ends.
+- Cupboard and log are in localStorage on the device only. No sync.
+- Alternatives skip "Others" groups and "Coughs and cold".
+
+To do, agreed with the owner:
+- Photo of the box, using Claude (start with Haiku; check current pricing first). Key typed into each
+  phone and kept there. It only suggests matches; the pilot taps one before seeing a result.
 - Last: subtle animations using Emil Kowalski's skills (github.com/emilkowalski/skills). Status never
   delayed, nothing animates while typing, respect reduced motion.
-- Source row: show the exact Table A1 wording (do with step 2).
-- Earliest fly time from last dose.
-- Table alternatives in the same category (to raise with DAME or pharmacist, not advice).
-- My cupboard, flagged when a status changes after a data update.
-- Medication log, stored only on the device.
-- Barcode scan (link each box on first use).
-- Photo scan of packaging (online, API key stays on device or behind a server function).
+
+Dropped: barcode scan.

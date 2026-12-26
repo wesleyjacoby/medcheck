@@ -62,3 +62,18 @@ svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.25
 .banner { font-size:13px; text-align:center; border:1px dashed var(--dim); color:var(--dim); border-radius:8px; padding:3px; margin-bottom:12px; }
 #error { margin-top:12px; font-weight:600; }
 footer { margin-top:auto; padding-top:24px; color:var(--dim); font-size:13px; }
+
+.links { margin-top:22px; }
+.links ul { list-style:none; }
+.spaced { margin-top:16px; }
+.aside { margin:8px 4px 0; }
+.dose { padding:2px 16px 16px; }
+.dose input { box-shadow:none; }
+.secondary { width:100%; min-height:52px; margin-top:16px; border-radius:16px; border:1.5px solid var(--line); background:var(--card); color:var(--link); font-weight:600; }
+.fly { margin-top:14px; }
+.fly span, .fly b { display:block; }
+.fly span { font-size:15px; color:var(--dim); }
+.fly b { font-size:20px; font-weight:800; line-height:1.35; }
+.link { min-height:44px; color:var(--link); font-weight:600; font-size:15px; }
+.row-actions { display:flex; flex-wrap:wrap; column-gap:20px; align-items:center; padding-left:48px; }
+.row-actions p { width:100%; font-size:15px; font-weight:600; }
