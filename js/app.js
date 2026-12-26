@@ -1,5 +1,5 @@
 import { MATCH_LIMIT, PhotoError, matchBox, readBox, shrink } from './photo.js';
-import { LABEL, SEARCH_LIMIT, alternatives, askReasons, productKey, productResult, search, signature } from './rules.js';
+import { LABEL, SEARCH_LIMIT, alternatives, askReasons, dataIsOld, productKey, productResult, search, signature } from './rules.js';
 import { createStore } from './store.js';
 import { flyTimes } from './waits.js';
 import { openSaved, unlock } from './vault.js';
@@ -34,7 +34,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 12; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 13; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -451,6 +451,7 @@ function start(loaded) {
   data = loaded;
   history.replaceState(0, ''); // a reload starts again at the search screen
   $('banner').hidden = !data.meta.sample;
+  $('stale').hidden = !dataIsOld(data.meta.date);
   $('meta').textContent = `${data.meta.rules}. Medicine data dated ${data.meta.date}.`;
   renderList();
   show('search');

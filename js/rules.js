@@ -55,6 +55,14 @@ export function productResult(data, product) {
   return { status, parts, waits, notes, strength: product.strength };
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// True when a date such as "26 December 2026" is more than six months before "now".
+export function dataIsOld(date, now = new Date()) {
+  const [, day, month, year] = String(date).match(/^(\d{1,2}) (\w+) (\d{4})$/) ?? [];
+  const m = MONTHS.indexOf(month);
+  return m >= 0 && now > new Date(Number(year), m + 6, Number(day));
+}
+
 const MARKERS = {
   'check:sources': 'The two medicine lists disagree about the ingredients.',
   'check:unread': 'The app could not read the full ingredient list.',

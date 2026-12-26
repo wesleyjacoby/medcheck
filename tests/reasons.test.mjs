@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { askReasons } from '../js/rules.js';
+import { askReasons, dataIsOld } from '../js/rules.js';
 
 const rule = (status, routes = ['oral']) => ({ routes, status, reviewed: true, source: 's' });
 const data = { ingredients: {
@@ -24,4 +24,10 @@ test('each kind of Ask DAME says why', () => {
 
 test('other results have no reason line', () => {
   assert.deepEqual(why(['good']), []);
+});
+
+test('data counts as old after six months', () => {
+  assert.equal(dataIsOld('26 December 2026', new Date(2027, 5, 26)), false);
+  assert.equal(dataIsOld('26 December 2026', new Date(2027, 5, 27)), true);
+  assert.equal(dataIsOld('n/a', new Date(2030, 0, 1)), false);
 });
