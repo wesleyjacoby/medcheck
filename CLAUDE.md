@@ -39,11 +39,15 @@ sold or marketed. Build our own design and code; copy nothing from that site.
 - sw.js, manifest.webmanifest: offline support.
 - docs/design/clean.html: current design mockup. Plain JS, no build step.
 Run locally: python3 -m http.server 8000, then http://localhost:8000
+Tests: node --test tests/rules.test.mjs
 
 ## Data shape
-See data/sample.json. status is "ok", "ask" or "no". A rule belongs to an ingredient; products list
-ingredient ids. An ingredient with no rule counts as "ask".
-This shape does not yet handle dose, route or aliases; it has to change before real rules go in.
+See data/sample.json; the logic is in js/rules.js, tests in tests/.
+- Ingredient: name, aliases, rules. Product: name, form (shown), route (matched), ingredient ids.
+- Rule: routes (e.g. "oral", "eye", or "any"), status "ok" | "ask" | "no", reviewed, source, and
+  optionally wait, condition, maxDose.
+- Anything not reviewed: true counts as "ask". So does no rule for the route, or an unknown route.
+- A wait, condition or missing source turns "ok" into "ask". Any maxDose rule is always "ask".
 
 ## Hosting and privacy
 - GitHub Pages, public repo. Only the encrypted data is committed.
@@ -53,22 +57,24 @@ This shape does not yet handle dose, route or aliases; it has to change before r
   username + current-password fields so phone password managers can save it.
 
 ## Next, in order
-1. Restyle the app to docs/design/clean.html (approved): clean, simple, easy to read, lightly polished.
-   Light or dark following the phone. Atkinson Hyperlegible Next, self-hosted. Soft cards, one blue for
-   branding and links. One large solid status block with a symbol, the words and the wait inside it.
-   Labels: ACCEPTABLE, ASK DAME, NOT ACCEPTABLE. Recent searches on the search screen, stored only on
-   the device; status is worked out afresh each time, never stored.
-   Green only when Table A1 states no wait or condition; otherwise ASK DAME with the wait shown.
-2. Scraper for SAHPRA. Inspect how the page loads records first. Check robots.txt and terms. Slow
-   (one request at a time, several seconds apart), resumable, run once, output to private/.
-3. Turn Table A1 into rules and map ingredients to them. Exact matches only; list every uncertain
+The app is restyled to docs/design/clean.html and the data shape handles wait, route, dose and aliases.
+1. Scraper for SAHPRA. Inspect how the page loads records first (does it give dosage form/route and
+   strength? is there an export?). Check robots.txt and terms. Slow (one request at a time, several
+   seconds apart), resumable, run once, output to private/.
+2. Turn Table A1 into rules and map ingredients to them. Exact matches only; list every uncertain
    mapping for the owner to review. Unreviewed = "ask".
-4. Merge, encrypt, test offline on the phone.
+3. Merge, encrypt, test offline on the phone.
+
+Decided:
+- Dose limits always show Ask DAME and quote the limit.
+- Whole-group rules ("all agents in this group"): draft the ingredient list per group for the owner
+  to review. Unreviewed = "ask".
+- Ranges such as "24-48 hours" are shown exactly as written, never reduced to one number.
 
 ## Later
 - Last: subtle animations using Emil Kowalski's skills (github.com/emilkowalski/skills). Status never
   delayed, nothing animates while typing, respect reduced motion.
-- Source row: show the exact Table A1 wording (do with step 3).
+- Source row: show the exact Table A1 wording (do with step 2).
 - Earliest fly time from last dose.
 - Table alternatives in the same category (to raise with DAME or pharmacist, not advice).
 - My cupboard, flagged when a status changes after a data update.

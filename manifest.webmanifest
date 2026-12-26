@@ -1,3 +1,3 @@
 { "name": "Fit to fly?", "short_name": "Medcheck", "start_url": "./", "display": "standalone",
-  "background_color": "#17191C", "theme_color": "#17191C",
+  "background_color": "#F3F5F9", "theme_color": "#F3F5F9",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

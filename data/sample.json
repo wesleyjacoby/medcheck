@@ -1,15 +1,30 @@
 {
   "meta": { "sample": true, "rules": "Sample rules", "date": "n/a" },
   "ingredients": {
-    "a": { "name": "Ingredient A", "status": "no", "source": "Sample wording." },
-    "b": { "name": "Ingredient B", "status": "ok", "source": "Sample wording." },
-    "c": { "name": "Ingredient C", "status": "ask", "source": "Sample wording." },
-    "d": { "name": "Ingredient D", "status": "ok", "grounding": "24 hours (sample)", "source": "Sample wording." }
+    "a": { "name": "Ingredient A", "rules": [
+      { "routes": ["any"], "status": "no", "reviewed": true, "source": "Sample wording: unacceptable." } ] },
+    "b": { "name": "Ingredient B", "aliases": ["Ingredeint B"], "rules": [
+      { "routes": ["any"], "status": "ok", "reviewed": true, "source": "Sample wording: acceptable." } ] },
+    "c": { "name": "Ingredient C", "rules": [
+      { "routes": ["any"], "status": "ok", "reviewed": false, "source": "Sample wording: acceptable." } ] },
+    "d": { "name": "Ingredient D", "rules": [
+      { "routes": ["oral"], "status": "ok", "reviewed": true, "wait": "24 hours",
+        "source": "Sample wording: may be acceptable. Do not fly for 24 hours after a dose." } ] },
+    "e": { "name": "Ingredient E", "rules": [
+      { "routes": ["oral"], "status": "no", "reviewed": true, "source": "Sample wording: tablets are unacceptable." },
+      { "routes": ["eye"], "status": "ok", "reviewed": true, "source": "Sample wording: eye drops are acceptable." } ] },
+    "f": { "name": "Ingredient F", "rules": [
+      { "routes": ["oral"], "status": "ok", "reviewed": true, "maxDose": "25 mg a day",
+        "source": "Sample wording: acceptable up to 25 mg a day." } ] }
   },
   "products": [
-    { "name": "Samplex 200", "ingredients": ["a", "b"] },
-    { "name": "Demozine", "ingredients": ["c"] },
-    { "name": "Trialol", "ingredients": ["d"] },
-    { "name": "Mockamol", "ingredients": ["b", "unmapped"] }
+    { "name": "Samplex 200", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["a", "b"] },
+    { "name": "Trialol", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["d"] },
+    { "name": "Placebex", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["b"] },
+    { "name": "Mockamol", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["b", "unmapped"] },
+    { "name": "Demozine", "form": "Capsule, swallowed", "route": "oral", "ingredients": ["c"] },
+    { "name": "Dropex", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["e"] },
+    { "name": "Dropex", "form": "Eye drops", "route": "eye", "ingredients": ["e"] },
+    { "name": "Limitol", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["f"] }
   ]
 }

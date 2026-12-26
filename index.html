@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191C">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E111A" media="(prefers-color-scheme: dark)">
   <title>Fit to fly?</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
@@ -14,25 +16,26 @@
     <p id="banner" class="banner" hidden>SAMPLE DATA: invented medicines</p>
 
     <form id="unlock" hidden>
-      <h1>FIT TO FLY?</h1>
+      <h1 class="brand"><img src="icon.svg" alt="" width="42" height="42">Fit to fly?</h1>
       <label for="user">Name</label>
       <input id="user" name="username" autocomplete="username" value="medcheck">
       <label for="pass">Passphrase</label>
       <input id="pass" name="password" type="password" autocomplete="current-password" required>
-      <button>Unlock</button>
+      <button class="primary">Unlock</button>
       <p id="error" role="alert"></p>
     </form>
 
     <section id="search" hidden>
-      <h1>FIT TO FLY?</h1>
-      <label for="q">Brand or ingredient</label>
-      <input id="q" type="search" placeholder="Start typing" autocomplete="off">
-      <ul id="results"></ul>
+      <h1 class="brand"><img src="icon.svg" alt="" width="42" height="42">Fit to fly?</h1>
+      <input id="q" type="search" aria-label="Brand or ingredient" placeholder="Brand or ingredient" autocomplete="off">
+      <h2 id="listTitle" hidden></h2>
+      <ul id="results" class="group" hidden></ul>
+      <p id="more" class="dim" hidden>More matches than shown. Keep typing.</p>
     </section>
 
     <section id="detail" hidden></section>
 
-    <footer id="meta">Reference only; your DAME decides.</footer>
+    <footer>Reference only. Not clearance to fly. Your DAME decides.<br><span id="meta"></span></footer>
   </main>
   <script type="module" src="js/app.js"></script>
 </body>
