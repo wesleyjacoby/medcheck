@@ -15,6 +15,7 @@ const PATHS = {
   no: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
   next: '<path d="M9 6l6 6-6 6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 };
 const icon = (name) => {
@@ -57,13 +58,17 @@ function ingredientBlock(part) {
 }
 
 function openDetail(name, form, result) {
-  const { status, parts, waits } = result;
+  const { status, parts, waits, notes = [] } = result;
   const back = el('button', 'back', icon('back'), 'Search');
   back.onclick = () => { renderList(); show('search'); };
   const heading = el('h1', null, name);
   heading.tabIndex = -1;
   const block = el('div', `status ${status}`,
-    icon(status), el('strong', null, LABEL[status]), el('p', null, LINE[status]),
+    icon(status), el('strong', null, LABEL[status]),
+    el('p', null, notes.length ? 'Acceptable only within the conditions below.' : LINE[status]),
+    notes.length ? el('div', 'wait cond', icon('info'), el('div', null,
+      el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
+      ...notes.map((n) => el('b', null, n)))) : null,
     waits.length ? el('div', 'wait', icon('clock'), el('div', null,
       ...waits.flatMap((w) => [
         el('span', null, parts.length > 1 ? `Stated wait, ${w.name}` : 'Stated wait'),
@@ -77,10 +82,11 @@ function openDetail(name, form, result) {
 }
 
 function item(name, form, result, showForm) {
-  const { status } = result;
+  const { status, notes = [] } = result;
+  const label = notes.length ? `${LABEL[status]}, with conditions` : LABEL[status];
   const button = el('button', 'item',
     el('span', `dot ${status}`, icon(status)),
-    el('span', 'text', el('b', null, name), el('small', null, showForm ? `${LABEL[status]} · ${form}` : LABEL[status])),
+    el('span', 'text', el('b', null, name), el('small', null, showForm ? `${label} · ${form}` : label)),
     icon('next'));
   button.onclick = () => {
     if (result.parts.length) remember(`${name}|${form}`);

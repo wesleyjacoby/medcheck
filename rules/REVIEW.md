@@ -10,9 +10,7 @@ Approve or correct by ID.
 - **p278-13** (page 278, rizatriptan): Listed as unacceptable, yet the comment gives a 24 hour wait. Drafted as not acceptable. Rizatriptan is the ingredient in Maxalt.
 - **p279-18** (page 279, morphine, codeine, codethyline, cocaine and others): "Codethyline" is ethylmorphine (alias added).
 - **p280-19** (page 280, doxylamine, promethazine, meprobamate, orphenadrine and others): Applied to every route, including creams.
-- **p280-20** (page 280, paracetamol, ibuprofen, naproxen, fenoprofen and others): So paracetamol and ibuprofen show Ask DAME.
 - **p280-21** (page 280, ketorolac, diclofenac, nabumetone, piroxicam and others): The comment cell sits beside the first rows only. I applied it to all NSAIDs.
-- **p282-29** (page 282, ebastine, loratadine, desloratadine, acrivastine and others): Listed as acceptable but the comment says "may be". Should these be green?
 - **p284-35** (page 284, rivaroxaban, dabigatran, apixaban, warfarin): Table says "Eliquis", which is apixaban.
 - **p286-49** (page 286, bumetanide, torasemide, acetazolamide, eplerenone): Acetazolamide (Diamox) is also listed as acceptable for glaucoma. Drafted as not acceptable.
 - **p287-50** (page 287, atorvastatin, lovastatin, fluvastatin, ezetimibe and others): Table spells it "Rusovastatin".
@@ -38,6 +36,10 @@ Approve or correct by ID.
 
 | ID | Page | Group | Ingredients | Result once approved | Route | Approved |
 |---|---|---|---|---|---|---|
+| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-22 | 280 | Salicylates | aspirin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Acceptable, with note: The table says these "may be acceptable" | oral |  |
 | p285-39 | 285 | Beta-receptor blockers | atenolol, metoprolol, bisoprolol, carvedilol | Acceptable | oral |  |
 | p286-44 | 286 | ACE inhibitors | captopril, enalapril, lisinopril, benazepril, fosinopril, perindopril, quinapril, ramipril | Acceptable | oral |  |
 | p286-45 | 286 | Angiotensin receptor antagonists | candesartan, eprosartan, irbesartan, losartan, telmisartan, valsartan | Acceptable | oral |  |
@@ -112,14 +114,14 @@ Approve or correct by ID.
 | p278-13 | 278 | Anti-migraine agents | rizatriptan | Not acceptable | any |  |
 | p279-18 | 279 | Analgesics, central | morphine, codeine, codethyline, cocaine, cannabis | Not acceptable | any |  |
 | p280-19 | 280 | Analgesics, central | doxylamine, promethazine, meprobamate, orphenadrine, propoxyphene, diphenhydramine, tramadol | Not acceptable | any |  |
-| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Ask DAME | oral |  |
-| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Ask DAME | oral |  |
-| p280-22 | 280 | Salicylates | aspirin | Ask DAME | oral |  |
+| p280-20 | 280 | NSAIDs | paracetamol, ibuprofen, naproxen, fenoprofen, ketoprofen, flurbiprofen, indometacin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-21 | 280 | NSAIDs | ketorolac, diclofenac, nabumetone, piroxicam, meloxicam, tenoxicam, lornoxicam, mefenamic acid, meclofenamic acid, flufenamic acid, tolfenamic acid, celecoxib, etoricoxib, parecoxib | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
+| p280-22 | 280 | Salicylates | aspirin | Acceptable, with note: Short periods at moderate doses, and only if the condition treated is compatible with flying | oral |  |
 | p280-23 | 280 | NSAIDs | sulindac, phenylbutazone | Not acceptable | any |  |
 | p281-24 | 281 | Anti-gout | allopurinol | Ask DAME | oral |  |
 | p281-25 | 281 | Anti-gout | colchicine | Not acceptable | any |  |
 | p282-27 | 282 | Osteoporosis | alendronate, risedronate, raloxifene, teriparatide | Ask DAME | oral, injection |  |
-| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Ask DAME | oral |  |
+| p282-29 | 282 | Antihistamines | ebastine, loratadine, desloratadine, acrivastine, fexofenadine | Acceptable, with note: The table says these "may be acceptable" | oral |  |
 | p283-31 | 283 | Serotonin antagonists | methysergide, cyproheptadine, pizotifen, ondansetron, granisetron | Not acceptable | any |  |
 | p283-32 | 283 | NK1 antagonists | aprepitant, casopitant | Not acceptable | any |  |
 | p283-33 | 283 | Positive inotropic agents | digoxin | Ask DAME, limit 0.25 mg a day | oral |  |

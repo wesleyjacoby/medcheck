@@ -15,7 +15,10 @@
       { "routes": ["eye"], "status": "ok", "reviewed": true, "source": "Sample wording: eye drops are acceptable." } ] },
     "f": { "name": "Ingredient F", "rules": [
       { "routes": ["oral"], "status": "ok", "reviewed": true, "maxDose": "25 mg a day",
-        "source": "Sample wording: acceptable up to 25 mg a day." } ] }
+        "source": "Sample wording: acceptable up to 25 mg a day." } ] },
+    "g": { "name": "Ingredient G", "rules": [
+      { "routes": ["oral"], "status": "ok", "reviewed": true, "condition": "Short periods only", "noteOnly": true,
+        "source": "Sample wording: may be acceptable for short periods." } ] }
   },
   "products": [
     { "name": "Samplex 200", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["a", "b"] },
@@ -25,6 +28,7 @@
     { "name": "Demozine", "form": "Capsule, swallowed", "route": "oral", "ingredients": ["c"] },
     { "name": "Dropex", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["e"] },
     { "name": "Dropex", "form": "Eye drops", "route": "eye", "ingredients": ["e"] },
-    { "name": "Limitol", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["f"] }
+    { "name": "Limitol", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["f"] },
+    { "name": "Notex", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["g"] }
   ]
 }

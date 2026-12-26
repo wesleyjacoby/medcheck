@@ -9,7 +9,8 @@ const worst = (statuses) => statuses.reduce((a, b) => (RANK[b] > RANK[a] ? b : a
 function ruleStatus(rule) {
   if (rule.reviewed !== true || !Object.hasOwn(RANK, rule.status)) return 'ask';
   if (rule.maxDose) return 'ask'; // the app cannot know how much is taken
-  if (rule.status === 'ok' && (rule.wait || rule.condition || !rule.source)) return 'ask';
+  // noteOnly: the owner decided this condition is shown with the result instead of blocking it.
+  if (rule.status === 'ok' && (rule.wait || (rule.condition && !rule.noteOnly) || !rule.source)) return 'ask';
   return rule.status;
 }
 
@@ -24,6 +25,7 @@ export function ingredientResult(data, id, route) {
     status: rules.length ? worst(rules.map(ruleStatus)) : 'ask',
     waits: list('wait'),
     conditions: list('condition'),
+    notes: [...new Set(reviewed.filter((r) => r.noteOnly && r.condition).map((r) => r.condition))],
     maxDoses: list('maxDose'),
     sources: list('source'),
     note: rules.length ? (reviewed.length < rules.length ? 'Not yet checked against the rules.' : null)
@@ -38,7 +40,9 @@ export function productResult(data, product) {
   const waits = status === 'ask'
     ? parts.flatMap((p) => p.waits.map((wait) => ({ name: p.name, wait })))
     : [];
-  return { status, parts, waits };
+  // Conditions that must be read together with an acceptable result.
+  const notes = status === 'ok' ? [...new Set(parts.flatMap((p) => p.notes))] : [];
+  return { status, parts, waits, notes };
 }
 
 export const productKey = (p) => `${p.name}|${p.form ?? ''}`;

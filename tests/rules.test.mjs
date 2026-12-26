@@ -30,6 +30,16 @@ test('anything unknown or uncheckable is never acceptable', () => {
   for (const [name, result] of Object.entries(cases)) assert.equal(result.status, 'ask', name);
 });
 
+test('a note-only condition stays acceptable and travels with the result', () => {
+  const noted = rule({ condition: 'short course', noteOnly: true });
+  assert.equal(run([noted]).status, 'ok');
+  assert.deepEqual(run([noted]).notes, ['short course']);
+  assert.equal(run([noted, rule({ maxDose: '1 mg' })]).status, 'ask');
+  assert.equal(run([rule({ condition: 'c', noteOnly: true, wait: '1 day' })]).status, 'ask');
+  assert.equal(run([rule({ condition: 'c', noteOnly: true, reviewed: false })]).status, 'ask');
+  assert.deepEqual(run([noted, rule({ status: 'no' })]).notes, []);
+});
+
 test('the most restrictive status wins', () => {
   assert.equal(run([rule(), rule({ status: 'no' })]).status, 'no');
   assert.equal(run([rule({ status: 'no' })], 'oral', ['i', 'nope']).status, 'no');
@@ -45,7 +55,7 @@ test('sample data gives the expected results', () => {
   const data = JSON.parse(readFileSync(new URL('../data/sample.json', import.meta.url)));
   const got = data.products.map((p) => `${p.name} ${p.route} ${productResult(data, p).status}`);
   assert.deepEqual(got, ['Samplex 200 oral no', 'Trialol oral ask', 'Placebex oral ok', 'Mockamol oral ask',
-    'Demozine oral ask', 'Dropex oral no', 'Dropex eye ok', 'Limitol oral ask']);
+    'Demozine oral ask', 'Dropex oral no', 'Dropex eye ok', 'Limitol oral ask', 'Notex oral ok']);
 });
 
 test('search finds brands, ingredients and aliases', () => {
@@ -67,8 +77,8 @@ test('Table A1 draft rules are well formed and behave', async () => {
   for (const id of ['omeprazole', 'enalapril', 'paracetamol']) assert.equal(get(table, id), 'ask', `unapproved ${id}`);
 
   const approved = { ...table, entries: table.entries.map((e) => ({ ...e, reviewed: true })) };
-  const expected = [['omeprazole', 'oral', 'ok'], ['omeprazole', 'injection', 'ask'], ['paracetamol', 'oral', 'ask'],
-    ['aspirin', 'oral', 'ask'], ['temazepam', 'oral', 'ask'], ['sumatriptan', 'oral', 'no'], ['codeine', 'oral', 'no'],
+  const expected = [['omeprazole', 'oral', 'ok'], ['omeprazole', 'injection', 'ask'], ['paracetamol', 'oral', 'ok'],
+    ['loratadine', 'oral', 'ok'], ['aspirin', 'oral', 'ask'], ['temazepam', 'oral', 'ask'], ['sumatriptan', 'oral', 'no'], ['codeine', 'oral', 'no'],
     ['pilocarpine', 'eye', 'no'], ['acetazolamide', 'oral', 'no'], ['mefloquine', 'oral', 'no'],
     ['amoxicillin', 'oral', 'ask'], ['amoxicillin', 'injection', 'no'], ['budesonide', 'inhaled', 'ok'],
     ['budesonide', 'oral', 'no'], ['chloramphenicol', 'eye', 'ask']];

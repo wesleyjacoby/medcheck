@@ -4,8 +4,8 @@ export function ingredientsFromRules({ entries, aliases }) {
   for (const e of entries) {
     for (const name of e.names) {
       out[name] ??= { name, aliases: aliases[name] ?? [], rules: [] };
-      const { routes, status, reviewed, source, wait, condition, maxDose } = e;
-      out[name].rules.push({ routes, status, reviewed, wait, condition, maxDose,
+      const { routes, status, reviewed, source, wait, condition, maxDose, noteOnly } = e;
+      out[name].rules.push({ routes, status, reviewed, wait, condition, maxDose, noteOnly,
         source: `Table A1, page ${e.page}, ${e.group}: ${source}` });
     }
   }

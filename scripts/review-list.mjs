@@ -2,8 +2,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 const { entries, brands } = JSON.parse(readFileSync('rules/table-a1.json'));
 const LABEL = { ok: 'Acceptable', ask: 'Ask DAME', no: 'Not acceptable' };
-const shown = (e) => (e.status === 'ok' && (e.wait || e.condition || e.maxDose) ? 'ask' : e.maxDose ? 'ask' : e.status);
-const row = (e) => `| ${e.id} | ${e.page} | ${e.group} | ${e.names.join(', ')} | ${LABEL[shown(e)]}${e.wait ? `, wait ${e.wait}` : ''}${e.maxDose ? `, limit ${e.maxDose}` : ''} | ${e.routes.join(', ')} | ${e.reviewed ? 'yes' : ''} |`;
+const shown = (e) => (e.status === 'ok' && (e.wait || (e.condition && !e.noteOnly) || e.maxDose) ? 'ask' : e.maxDose ? 'ask' : e.status);
+const row = (e) => `| ${e.id} | ${e.page} | ${e.group} | ${e.names.join(', ')} | ${LABEL[shown(e)]}${shown(e) === 'ok' && e.condition ? `, with note: ${e.condition}` : ''}${e.wait ? `, wait ${e.wait}` : ''}${e.maxDose ? `, limit ${e.maxDose}` : ''} | ${e.routes.join(', ')} | ${e.reviewed ? 'yes' : ''} |`;
 const table = (list) => ['| ID | Page | Group | Ingredients | Result once approved | Route | Approved |',
   '|---|---|---|---|---|---|---|', ...list.map(row)].join('\n');
 const green = entries.filter((e) => shown(e) === 'ok');
