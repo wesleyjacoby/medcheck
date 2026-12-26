@@ -54,3 +54,23 @@ test('search finds brands, ingredients and aliases', () => {
   assert.ok(search(data, 'ingredeint').some((p) => p.name === 'Placebex'));
   assert.equal(search(data, 'p').length, 0);
 });
+
+test('Table A1 draft rules are well formed and behave', async () => {
+  const { ingredientsFromRules } = await import('../scripts/rules-to-ingredients.mjs');
+  const table = JSON.parse(readFileSync(new URL('../rules/table-a1.json', import.meta.url)));
+  for (const e of table.entries) {
+    assert.ok(['ok', 'ask', 'no'].includes(e.status) && e.source && e.names.every(Boolean), e.id);
+    assert.ok(e.routes.every((r) => ['any', 'oral', 'injection', 'inhaled', 'eye', 'topical'].includes(r)), e.id);
+  }
+  const get = (rules, id, route = 'oral') =>
+    productResult({ ingredients: ingredientsFromRules(rules) }, { route, ingredients: [id] }).status;
+  for (const id of ['omeprazole', 'enalapril', 'paracetamol']) assert.equal(get(table, id), 'ask', `unapproved ${id}`);
+
+  const approved = { ...table, entries: table.entries.map((e) => ({ ...e, reviewed: true })) };
+  const expected = [['omeprazole', 'oral', 'ok'], ['omeprazole', 'injection', 'ask'], ['paracetamol', 'oral', 'ask'],
+    ['aspirin', 'oral', 'ask'], ['temazepam', 'oral', 'ask'], ['sumatriptan', 'oral', 'no'], ['codeine', 'oral', 'no'],
+    ['pilocarpine', 'eye', 'no'], ['acetazolamide', 'oral', 'no'], ['mefloquine', 'oral', 'no'],
+    ['amoxicillin', 'oral', 'ask'], ['amoxicillin', 'injection', 'no'], ['budesonide', 'inhaled', 'ok'],
+    ['budesonide', 'oral', 'no'], ['chloramphenicol', 'eye', 'ask']];
+  for (const [id, route, status] of expected) assert.equal(get(approved, id, route), status, `${id} ${route}`);
+});
