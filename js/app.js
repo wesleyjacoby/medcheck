@@ -34,7 +34,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 13; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 14; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -66,6 +66,7 @@ function home() {
 }
 addEventListener('popstate', (e) => {
   if (!data) return;
+  $('clearLog').close(); // the phone's back button must not leave the question open
   depth = views[e.state] ? e.state : 0;
   if (depth) views[depth]();
   else home();
@@ -406,7 +407,8 @@ function renderLog() {
     el('p', 'dim', 'Saved on this phone only. Clearing the browser data erases it.'),
     rows.length ? el('ul', 'group spaced', ...rows) : el('p', 'spaced', 'No doses logged. Open a medicine and choose "Add to medication log".'),
     rows.length ? textButton('Delete the whole log', () => {
-      if (confirm('Delete every entry in the medication log?')) { store.clearLog(); renderLog(); }
+      $('clearLog').returnValue = ''; // or Esc would repeat the last choice
+      $('clearLog').showModal();
     }, 'secondary') : '');
 }
 
@@ -462,6 +464,11 @@ $('shoot').prepend(icon('camera'));
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show the pressed state
 $('q').addEventListener('input', renderList);
 $('clear').onclick = () => forget();
+$('clearLog').onclose = () => {
+  if ($('clearLog').returnValue === 'delete') { store.clearLog(); renderLog(); }
+};
+// The form fills the card, so a tap that lands on the dialog itself is outside it.
+$('clearLog').onclick = (e) => { if (e.target === $('clearLog')) $('clearLog').close(); };
 $('shoot').onclick = () => (photoKey() ? $('camera').click() : navigate(() => open_('setup')));
 $('camera').onchange = () => {
   const [file] = $('camera').files;

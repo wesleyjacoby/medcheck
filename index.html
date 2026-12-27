@@ -49,6 +49,16 @@
 
     <footer>Reference only. Not clearance to fly. Your DAME decides.<br><span id="meta"></span> <span id="version"></span></footer>
   </main>
+  <dialog id="clearLog" aria-labelledby="clearTitle" aria-describedby="clearText">
+    <form method="dialog">
+      <h2 id="clearTitle">Delete the whole log?</h2>
+      <p id="clearText">Every entry on this phone will be deleted. You can't undo this.</p>
+      <div class="choices">
+        <button class="secondary" value="delete">Delete log</button>
+        <button class="secondary" value="keep" autofocus>Keep log</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

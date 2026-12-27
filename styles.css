@@ -89,6 +89,14 @@ footer { margin-top:auto; padding-top:24px; color:var(--dim); font-size:13px; }
 #shoot { display:flex; align-items:center; justify-content:center; gap:8px; }
 #loading { margin-top:24px; text-align:center; }
 .primary:disabled { opacity:.7; }
+dialog { margin:auto; width:min(100% - 36px, 400px); border:0; border-radius:24px; background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+dialog::backdrop { background:rgb(8 10 18/.6); }
+dialog[open], dialog[open]::backdrop { animation:fade 160ms ease-out; }
+@keyframes fade { from { opacity:0; } }
+dialog form { padding:22px; }
+dialog h2 { margin:0 0 8px; font-size:22px; font-weight:800; color:var(--ink); }
+.choices { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.choices .secondary { flex:1 1 130px; width:auto; margin:0; }
 .item, .primary, .secondary, .back, .link, .remove { transition:transform 140ms cubic-bezier(.23,1,.32,1), opacity 140ms;
   -webkit-tap-highlight-color:transparent; }
 .item:active, .primary:active, .secondary:active, .back:active, .link:active, .remove:active { transform:scale(.98); opacity:.7; }
