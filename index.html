@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0E111A" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
   <title>Fit to fly?</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
@@ -19,7 +19,8 @@
     <p id="loading" class="dim" role="status">Loading medicines...</p>
 
     <form id="unlock" hidden>
-      <h1 class="brand"><img src="icon.svg" alt="" width="42" height="42">Fit to fly?</h1>
+      <p class="name"><img src="icon.svg" alt="" width="28" height="28">Fit to fly?</p>
+      <h1 class="big">Unlock your<br>medicines</h1>
       <label for="user">Name</label>
       <input id="user" name="username" autocomplete="username" value="medcheck">
       <label for="pass">Passphrase</label>
@@ -29,16 +30,19 @@
     </form>
 
     <section id="search" hidden>
-      <h1 class="brand"><img src="icon.svg" alt="" width="42" height="42">Fit to fly?</h1>
+      <p class="name">Fit to fly?</p>
+      <h1 class="big">What are<br>you taking?</h1>
       <p id="stale" class="banner" hidden>The medicine data is more than six months old. Refresh it and check for a newer version of Table A1.</p>
-      <input id="q" type="search" aria-label="Brand or ingredient" placeholder="Brand or ingredient" autocomplete="off">
-      <button type="button" id="shoot" class="secondary">Photo of the box</button>
+      <div class="search">
+        <input id="q" type="search" aria-label="Brand or ingredient" placeholder="Brand or ingredient" autocomplete="off">
+        <button type="button" id="shoot" aria-label="Photo of the box" title="Photo of the box"></button>
+      </div>
       <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       <h2 id="listTitle" hidden></h2>
       <ul id="results" class="group" hidden></ul>
       <p id="more" class="dim" hidden>More matches than shown. Keep typing.</p>
       <button type="button" id="clear" class="link" hidden>Clear recent searches</button>
-      <nav class="group links"></nav>
+      <nav class="links"></nav>
     </section>
 
     <section id="detail" hidden></section>

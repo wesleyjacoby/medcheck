@@ -38,7 +38,8 @@ sold or marketed. Build our own design and code; copy nothing from that site.
 - scripts/encrypt.mjs: builds data/meds.enc from a JSON file.
 - js/photo.js: photo of the box (see Extras).
 - sw.js, manifest.webmanifest: offline support.
-- docs/design/clean.html: current design mockup. Plain JS, no build step.
+- docs/design/modern.html: current design (black, white and grey; colour only for medicine status).
+  Plain JS, no build step.
 Run locally: python3 -m http.server 8000, then http://localhost:8000
 Tests: node --test tests/*.test.mjs
 Refreshing the medicine data: docs/REFRESH.md.
@@ -82,7 +83,7 @@ See data/sample.json; the logic is in js/rules.js, tests in tests/.
 - If the two sources disagree on ingredients, treat as "ask" until reviewed.
 
 ## Next, in order
-The app is restyled to docs/design/clean.html and the data shape handles wait, route, dose and aliases.
+The app is restyled to docs/design/modern.html and the data shape handles wait, route, dose and aliases.
 1. Done: register list downloaded. Fetch Details pages (for dosage form) only where the price file
    has none and the form changes the answer.
 2. In progress. rules/table-a1.json holds the rules (all entries and brand rules approved by the owner

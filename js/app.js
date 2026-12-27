@@ -20,6 +20,8 @@ const PATHS = {
   back: '<path d="M15 6l-6 6 6 6"/>',
   next: '<path d="M9 6l6 6-6 6"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  cupboard: '<path d="M4 4h16v16H4zM12 4v16M4 11h8"/>',
+  log: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
 };
 const icon = (name) => {
@@ -34,7 +36,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 14; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 15; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -141,7 +143,8 @@ function shortLabel(result) {
   return notes.length ? `${label}, with conditions` : label;
 }
 const backButton = (label, go) => {
-  const button = el('button', 'back', icon('back'), label);
+  const button = el('button', 'back', icon('back'));
+  button.setAttribute('aria-label', `Back to ${label}`);
   button.onclick = go;
   return button;
 };
@@ -153,13 +156,14 @@ const textButton = (label, go, cls = 'link') => {
 };
 const NOT_SAVED = 'This phone would not save it.';
 
-// Dose time, earliest fly time (only when the result is "wait") and the log button.
+// Dose time, earliest fly time (only when the result is "wait") and the log button. The fly times are
+// returned separately so they sit inside the status block, read together with the wait.
 function doseSection(key, result) {
   const { status, waits, parts } = result;
   const bases = status === 'wait' ? [...new Set(waits.map((w) => w.from).filter(Boolean))] : [];
   if (!bases.length) bases.push(null);
   const latest = store.log().find((e) => e.key === key);
-  const said = el('p', 'dim');
+  const said = el('p', 'dim said');
   said.setAttribute('role', 'status');
   const fields = bases.map((from) => {
     const input = el('input');
@@ -177,16 +181,15 @@ function doseSection(key, result) {
         return [el('div', 'fly',
           el('span', null, parts.length > 1 ? `Earliest to fly, ${w.name}` : 'Earliest to fly'),
           ...times.times.map((x) => el('b', null, `${x.label} ${when(x.date)}`)),
-          el('span', null, `Stated wait: ${w.wait}`),
           times.proviso ? el('span', null, times.proviso) : null)];
       }));
     };
-    input.oninput = () => { update(); appear(out); };
+    input.oninput = update; // no fade: it sits in the status block
     update();
     const label = el('label', null, from === 'first' ? 'When did you start this course?'
       : from === 'last' ? 'When was your last dose?' : 'When did you take it?');
     label.htmlFor = input.id;
-    return { input, nodes: [label, input, out] };
+    return { input, out, nodes: [label, input] };
   });
   const add = textButton('Add to medication log', () => {
     const at = new Date(fields[0].input.value);
@@ -196,13 +199,16 @@ function doseSection(key, result) {
       : status === 'wait' ? '' : ' Logging it does not clear you to fly.';
     said.textContent = store.addDose(key, at) ? `Logged for ${when(at)}.${after}` : NOT_SAVED;
     appear(said);
-  }, 'secondary');
-  return [el('h2', null, status === 'wait' ? 'Your dose' : 'Medication log'),
-    el('div', 'group dose', ...fields.flatMap((f) => f.nodes), add, said)];
+  }, 'primary');
+  return {
+    fly: el('div', 'flies', ...fields.map((f) => f.out)),
+    field: el('div', 'card', ...fields.flatMap((f) => f.nodes)),
+    log: [add, said],
+  };
 }
 
 function cupboardButton(key, result) {
-  const said = el('p', 'dim');
+  const said = el('p', 'dim said');
   said.setAttribute('role', 'status');
   const label = () => (store.inCupboard(key) ? 'Remove from my cupboard' : 'Save to my cupboard');
   const button = textButton(label(), () => {
@@ -210,7 +216,7 @@ function cupboardButton(key, result) {
     button.textContent = label();
     said.textContent = !done ? NOT_SAVED : store.inCupboard(key) ? 'Saved.' : 'Removed.';
     appear(said);
-  }, 'secondary');
+  }, 'link action');
   return [button, said];
 }
 
@@ -237,27 +243,29 @@ function openDetail(name, form, result, missing = []) {
   const back = backButton({ cupboard: 'My cupboard', log: 'Medication log', photo: 'Photo matches' }[origin] ?? 'Search', goBack);
   const heading = el('h1', null, name);
   heading.tabIndex = -1;
+  const known = parts.length > 0;
+  // Nothing can be saved or logged under an entry that may not be the medicine in hand.
+  const actions = known && !missing.length;
+  const dose = actions ? doseSection(key, result) : null;
   const block = el('div', `status ${status}`,
     icon(status), el('strong', null, LABEL[status]),
     el('p', null, status === 'ok' && notes.length ? 'Acceptable only if you meet the conditions below.' : LINE[status]),
-    waits.length ? el('div', 'panel', icon('wait'), el('div', null,
-      ...waits.flatMap((w) => [
-        el('span', null, parts.length > 1 ? `Stated wait, ${w.name}` : 'Stated wait'),
-        el('b', null, w.wait)]))) : null,
+    waits.length ? el('div', 'panel', ...waits.flatMap((w) => [
+      el('span', null, parts.length > 1 ? `Stated wait, ${w.name}` : 'Stated wait'),
+      el('b', null, w.wait)])) : null,
+    dose?.fly,
     // A photo mismatch has its own warning above the block.
     ...(status === 'ask' && !missing.length ? askReasons(data, productFor(key)).map((r) => el('p', 'why', r)) : []),
-    notes.length ? el('div', 'panel cond', icon('info'), el('div', null,
+    notes.length ? el('div', 'panel cond',
       el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
-      ...notes.map((n) => el('b', null, n)))) : null);
-  const known = parts.length > 0;
+      ...notes.map((n) => el('b', null, n))) : null);
   const fromPhoto = origin !== 'photo' ? null : el('p', 'warn', missing.length
     ? `The box lists ${missing.join(', ')}, which is not in this entry. It may be a different medicine.`
     : 'Found from a photo. Check the name, strength and ingredients against your box.');
-  // Nothing can be saved or logged under an entry that may not be the medicine in hand.
-  const actions = known && !missing.length;
   $('detail').replaceChildren(back, heading, el('p', 'dim', form), strength ? el('p', 'dim', strength) : '', fromPhoto ?? '', block,
-    ...(actions ? [...doseSection(key, result), ...cupboardButton(key, result), ...alternativesSection(productFor(key))] : []),
-    ...(known ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))] : []));
+    ...(dose ? [dose.field] : []),
+    ...(known ? [el('h2', null, 'Ingredients and source wording'), el('div', 'group', ...parts.map(ingredientBlock))] : []),
+    ...(dose ? [...dose.log, ...cupboardButton(key, result), ...alternativesSection(productFor(key))] : []));
   show('detail');
   heading.focus({ preventScroll: true });
 }
@@ -266,7 +274,7 @@ function item(name, form, result, showForm, from = 'search') {
   const { status } = result;
   const label = shortLabel(result);
   const button = el('button', 'item',
-    el('span', `dot ${status}`, icon(status)),
+    el('span', `dot ${status}`),
     el('span', 'text', el('b', null, name), el('small', null, showForm ? `${label} · ${form}` : label)),
     icon('next'));
   button.onclick = () => {
@@ -294,7 +302,7 @@ function renderSetup(message = '') {
   label.htmlFor = input.id;
   const said = el('p', 'warn', message);
   said.setAttribute('role', 'status');
-  const form = el('form', 'group dose spaced', label, input, el('button', 'primary', 'Save on this phone'), said);
+  const form = el('form', 'card spaced', label, input, el('button', 'primary', 'Save on this phone'), said);
   form.onsubmit = (e) => {
     e.preventDefault();
     const value = input.value.trim();
@@ -347,7 +355,7 @@ async function readPhoto(file) {
     const box = await readBox(photoKey(), await shrink(file));
     if (mine !== reading) return;
     const { matches, total } = matchBox(data, box);
-    const read = el('div', 'group read',
+    const read = el('div', 'card read',
       el('p', 'dim', 'Read from your box'), el('p', null, el('b', null, box.name)),
       el('p', null, box.ingredients.join(', ') || 'No ingredients could be read.'),
       box.strength ? el('p', 'dim', box.strength) : null);
@@ -367,15 +375,15 @@ const changed = () => store.cupboard().filter((e) => signature(resultFor(e.key))
 
 function renderLinks() {
   const count = changed().length;
-  const link = (title, note, screen) => {
-    const button = el('button', 'item', el('span', 'text', el('b', null, title), note ? el('small', null, note) : null), icon('next'));
+  const tile = (name, title, note, screen) => {
+    const button = el('button', 'tile', icon(name), title, note ? el('small', null, note) : null);
     button.onclick = () => navigate(() => open_(screen));
     return el('li', null, button);
   };
-  document.querySelector('.links').replaceChildren(el('ul', null,
-    link('My cupboard', count ? `${count} changed since you saved ${count > 1 ? 'them' : 'it'}` : null, 'cupboard'),
-    link('Medication log', null, 'log'),
-    link('Photo key', photoKey() ? null : 'Needed to use a photo', 'setup')));
+  document.querySelector('.links').replaceChildren(el('ul', 'tiles',
+    tile('cupboard', 'My cupboard', count ? `${count} changed since you saved ${count > 1 ? 'them' : 'it'}` : null, 'cupboard'),
+    tile('log', 'Medication log', null, 'log')),
+    textButton(photoKey() ? 'Photo key' : 'Photo key, needed to use a photo', () => navigate(() => open_('setup'))));
 }
 
 function renderCupboard() {
