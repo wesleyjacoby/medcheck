@@ -28,7 +28,7 @@
     { "name": "Demozine", "form": "Capsule, swallowed", "route": "oral", "ingredients": ["c"] },
     { "name": "Dropex", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["e"] },
     { "name": "Dropex", "form": "Eye drops", "route": "eye", "ingredients": ["e"] },
-    { "name": "Limitol", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["f"] },
+    { "name": "Limitol", "form": "Tablet, swallowed", "route": "oral", "strength": "Ingredient F 25 mg", "ingredients": ["f"] },
     { "name": "Notex", "form": "Tablet, swallowed", "route": "oral", "ingredients": ["g"] }
   ]
 }

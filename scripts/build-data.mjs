@@ -3,7 +3,7 @@
 // rules/register-aliases.json (name matches to approve) and rules/ALIASES.md (the same, to read).
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { ingredientsFromRules } from './rules-to-ingredients.mjs';
-import { compareKey, exactMatch, norm, parseIngredients, proposeMatch, routeAndForm } from './register.mjs';
+import { compareKey, exactMatch, norm, parseIngredients, proposeMatch, routeAndForm, strengthText } from './register.mjs';
 
 const read = (path) => JSON.parse(readFileSync(path));
 const table = read('rules/table-a1.json');
@@ -103,9 +103,7 @@ for (const row of register) {
     }
   }
 
-  const strength = priced?.ingredients.length
-    ? priced.ingredients.map(([n, amount]) => `${n.trim()} ${amount}`.trim()).join(', ')
-    : text.empty ? '' : String(row.ingredient).replace(/\s+/g, ' ').trim();
+  const strength = strengthText(priced?.ingredients, text.empty ? '' : row.ingredient);
   const key = `${name}|${form}`;
   const product = products.get(key);
   if (!product) {

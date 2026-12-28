@@ -122,3 +122,12 @@ export function routeAndForm(productName, text, codes = []) {
   const label = FORM[codes[0]] ?? (word ? word[0].toUpperCase() + word.slice(1) : null);
   return { route, form: route ? `${label ?? 'Medicine'}, ${HOW[route]}` : 'Form not confirmed' };
 }
+
+// The strength shown and checked. The price file is used unless it leaves an amount out; then the
+// register's own wording is used instead, if it has any.
+export function strengthText(priced, registerText) {
+  const register = String(registerText ?? '').replace(/\s+/g, ' ').trim();
+  const list = priced ?? [];
+  if (!list.length || (register && list.some(([, amount]) => !/\d/.test(amount ?? '')))) return register;
+  return list.map(([name, amount]) => `${name.trim()} ${amount ?? ''}`.trim()).join(', ');
+}

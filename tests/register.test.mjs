@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareKey, exactMatch, parseIngredients, proposeMatch, routeAndForm } from '../scripts/register.mjs';
+import { compareKey, exactMatch, parseIngredients, proposeMatch, routeAndForm, strengthText } from '../scripts/register.mjs';
 
 const known = new Map([['codeine', 'codeine'], ['venlafaxine', 'venlafaxine'], ['sodium citrate', 'sodium citrate']]);
 
@@ -41,4 +41,12 @@ test('packet wording and a letter O for a zero are taken off the ingredient', ()
     assert.equal(parseIngredients(text).complete, true);
   }
   assert.deepEqual(parseIngredients('SOLUTION OF IRON 5 mg').names, ['solution of iron']);
+});
+
+test('a missing amount in the price file falls back to the register wording', () => {
+  assert.equal(strengthText([['A', '5 mg']], 'A 10 mg'), 'A 5 mg');
+  assert.equal(strengthText([['A', '5 mg'], ['B', '']], 'A 5 mg  B 25 mg'), 'A 5 mg B 25 mg');
+  assert.equal(strengthText([['A', '']], ''), 'A');
+  assert.equal(strengthText(undefined, 'A 10 mg'), 'A 10 mg');
+  assert.equal(strengthText(undefined, ''), '');
 });

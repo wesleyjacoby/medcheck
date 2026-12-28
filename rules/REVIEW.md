@@ -45,7 +45,7 @@ Approve or correct by ID.
 | p285-43 | 285 | Calcium channel blockers | nifedipine | Acceptable; condition: Long-acting only. Not if used for angina | oral | yes |
 | p286-44 | 286 | ACE inhibitors | captopril, enalapril, lisinopril, benazepril, fosinopril, perindopril, quinapril, ramipril | Acceptable | oral | yes |
 | p286-45 | 286 | Angiotensin receptor antagonists | candesartan, eprosartan, irbesartan, losartan, telmisartan, valsartan | Acceptable | oral | yes |
-| p286-46 | 286 | Diuretics | hydrochlorothiazide | Acceptable; limit under 25 mg a day | oral | yes |
+| p286-46 | 286 | Diuretics | hydrochlorothiazide | Acceptable; limit 25 mg a day | oral | yes |
 | p286-47 | 286 | Diuretics | furosemide | Acceptable; limit 40 mg a day; condition: With a potassium supplement | oral | yes |
 | p286-48 | 286 | Diuretics | amiloride, spironolactone | Acceptable; condition: Not at high dose | oral | yes |
 | p287-50 | 287 | Statins | atorvastatin, lovastatin, fluvastatin, ezetimibe, pravastatin, rosuvastatin, simvastatin | Acceptable | oral | yes |
@@ -167,7 +167,7 @@ Approve or correct by ID.
 | p285-43 | 285 | Calcium channel blockers | nifedipine | Acceptable; condition: Long-acting only. Not if used for angina | oral | yes |
 | p286-44 | 286 | ACE inhibitors | captopril, enalapril, lisinopril, benazepril, fosinopril, perindopril, quinapril, ramipril | Acceptable | oral | yes |
 | p286-45 | 286 | Angiotensin receptor antagonists | candesartan, eprosartan, irbesartan, losartan, telmisartan, valsartan | Acceptable | oral | yes |
-| p286-46 | 286 | Diuretics | hydrochlorothiazide | Acceptable; limit under 25 mg a day | oral | yes |
+| p286-46 | 286 | Diuretics | hydrochlorothiazide | Acceptable; limit 25 mg a day | oral | yes |
 | p286-47 | 286 | Diuretics | furosemide | Acceptable; limit 40 mg a day; condition: With a potassium supplement | oral | yes |
 | p286-48 | 286 | Diuretics | amiloride, spironolactone | Acceptable; condition: Not at high dose | oral | yes |
 | p286-49 | 286 | Diuretics | bumetanide, torasemide, acetazolamide, eplerenone | Not acceptable | any | yes |

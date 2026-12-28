@@ -107,6 +107,14 @@ The app is restyled to docs/design/modern.html and the data shape handles wait, 
 
 Decided:
 - Dose limits show Acceptable and quote the limit (changed 2026-12-26).
+- Except when one tablet (unit) is over the limit, or the strength can't be read: "Ask DAME"
+  (2026-12-28). The limit is read from maxDose, the strength from the product (js/rules.js). Limits
+  with no number (recommended daily allowance) are not checked.
+- Rules with a "use" (aspirin) are alternatives: a use the strength doesn't fit is dropped with a line
+  saying so, and the result stays green while another use fits.
+- Hydrochlorothiazide: 25 mg and under is acceptable (owner, 2026-12-28), although the quoted wording
+  says "< 25 mg/day". Over 25 mg is what the table calls unacceptable.
+- The data date is the file time of private/sahpra/page-*.json, so copying those files can change it.
 - Whole-group rules ("all agents in this group"): draft the ingredient list per group for the owner
   to review. Unreviewed = "ask".
 - Ranges such as "24-48 hours" are shown exactly as written, never reduced to one number.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { productResult, search } from '../js/rules.js';
+import { askReasons, productResult, search } from '../js/rules.js';
 
 const rule = (extra) => ({ routes: ['oral'], status: 'ok', reviewed: true, source: 'x', ...extra });
 const run = (rules, route = 'oral', ids = ['i']) =>
@@ -28,9 +28,9 @@ test('anything unknown or uncheckable is never acceptable', () => {
 });
 
 test('conditions and dose limits stay acceptable and travel with the result', () => {
-  const limited = run([rule({ condition: 'short course' }), rule({ maxDose: '1 mg', use: 'Low dose' })]);
+  const limited = run([rule({ condition: 'short course' }), rule({ maxDose: 'the daily allowance' })]);
   assert.equal(limited.status, 'ok');
-  assert.deepEqual(limited.notes, ['short course', 'Low dose. Dose limit: 1 mg']);
+  assert.deepEqual(limited.notes, ['short course', 'Dose limit: the daily allowance']);
   assert.equal(run([rule({ condition: 'c', reviewed: false })]).status, 'ask');
   assert.deepEqual(run([rule({ condition: 'c' }), rule({ status: 'no' })]).notes, []);
 });
@@ -91,4 +91,43 @@ test('Table A1 draft rules are well formed and behave', async () => {
     ['amoxicillin', 'oral', 'wait'], ['amoxicillin', 'injection', 'no'], ['budesonide', 'inhaled', 'ok'],
     ['budesonide', 'oral', 'no'], ['chloramphenicol', 'eye', 'ask']];
   for (const [id, route, status] of expected) assert.equal(get(approved, id, route), status, `${id} ${route}`);
+});
+
+const dosed = (strength, rules, name = 'Drug') => {
+  const data = { ingredients: { d: { name, aliases: ['other name'], rules } } };
+  const product = { route: 'oral', strength, ingredients: ['d'] };
+  return { ...productResult(data, product), reasons: askReasons(data, product) };
+};
+
+test('a tablet over the only dose limit is Ask DAME', () => {
+  const limit = [rule({ maxDose: '40 mg a day' })];
+  assert.equal(dosed('Drug 40 mg', limit).status, 'ok');
+  assert.equal(dosed('EACH TABLET CONTAINS DRUG A 20,0 mg', limit).status, 'ok');
+  assert.equal(dosed('Other name 40 mg', limit).status, 'ok');
+  const strong = dosed('Drug 500 mg', limit);
+  assert.equal(strong.status, 'ask');
+  assert.deepEqual(strong.notes, []);
+  assert.deepEqual(strong.reasons, ['The strength of Drug here, 500 mg, is more than the limit of 40 mg a day.']);
+  assert.equal(dosed('Drug 1 g', limit).status, 'ask');
+  assert.equal(dosed('Drug 20 mg / Drug 50 mg', limit).status, 'ask');
+});
+
+test('a strength that cannot be read against a limit is Ask DAME', () => {
+  const limit = [rule({ maxDose: '40 mg a day' })];
+  for (const strength of ['', undefined, 'Drug mg', 'Drug', 'Drug 10 mg/ml', 'Another 10 mg']) {
+    assert.equal(dosed(strength, limit).status, 'ask', String(strength));
+  }
+});
+
+test('uses are alternatives, and one that does not fit says so', () => {
+  const uses = [rule({ condition: 'short course', use: 'Pain' }), rule({ maxDose: '150 mg a day', use: 'Low dose' })];
+  const low = dosed('Drug 81 mg', uses);
+  assert.equal(low.status, 'ok');
+  assert.deepEqual(low.choices, [{ name: 'Drug', uses: ['Pain. short course', 'Low dose. Dose limit: 150 mg a day'] }]);
+  assert.deepEqual(low.notes, []);
+  const high = dosed('Drug 300 mg', uses);
+  assert.equal(high.status, 'ok');
+  assert.deepEqual(high.choices, []);
+  assert.deepEqual(high.notes, ['Pain. short course']);
+  assert.match(high.excluded[0], /300 mg, is more than the limit of 150 mg a day for this use: Low dose/);
 });

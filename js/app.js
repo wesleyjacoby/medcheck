@@ -36,7 +36,7 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 15; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 16; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
@@ -140,7 +140,7 @@ function shortLabel(result) {
     const times = [...new Set(result.waits.map((w) => w.wait))];
     label = times.length === 1 ? `Wait: ${times[0]}` : 'Wait, see details';
   }
-  return notes.length ? `${label}, with conditions` : label;
+  return notes.length || result.choices?.length ? `${label}, with conditions` : label;
 }
 const backButton = (label, go) => {
   const button = el('button', 'back', icon('back'));
@@ -237,8 +237,9 @@ function alternativesSection(product) {
 // "missing" lists ingredients read from a box that this entry does not have. It can only make a
 // result stricter, never more acceptable.
 function openDetail(name, form, result, missing = []) {
-  if (missing.length && result.status !== 'no') result = { ...result, status: 'ask', waits: [], notes: [] };
-  const { status, parts, waits, notes = [], strength } = result;
+  if (missing.length && result.status !== 'no') result = { ...result, status: 'ask', waits: [], notes: [], choices: [], excluded: [] };
+  const { status, parts, waits, notes = [], choices = [], excluded = [], strength } = result;
+  const conditional = notes.length > 0 || choices.length > 0;
   const key = `${name}|${form}`;
   const back = backButton({ cupboard: 'My cupboard', log: 'Medication log', photo: 'Photo matches' }[origin] ?? 'Search', goBack);
   const heading = el('h1', null, name);
@@ -249,7 +250,7 @@ function openDetail(name, form, result, missing = []) {
   const dose = actions ? doseSection(key, result) : null;
   const block = el('div', `status ${status}`,
     icon(status), el('strong', null, LABEL[status]),
-    el('p', null, status === 'ok' && notes.length ? 'Acceptable only if you meet the conditions below.' : LINE[status]),
+    el('p', null, status === 'ok' && conditional ? 'Acceptable only if you meet the conditions below.' : LINE[status]),
     waits.length ? el('div', 'panel', ...waits.flatMap((w) => [
       el('span', null, parts.length > 1 ? `Stated wait, ${w.name}` : 'Stated wait'),
       el('b', null, w.wait)])) : null,
@@ -258,7 +259,11 @@ function openDetail(name, form, result, missing = []) {
     ...(status === 'ask' && !missing.length ? askReasons(data, productFor(key)).map((r) => el('p', 'why', r)) : []),
     notes.length ? el('div', 'panel cond',
       el('span', null, notes.length > 1 ? 'Conditions' : 'Condition'),
-      ...notes.map((n) => el('b', null, n))) : null);
+      ...notes.map((n) => el('b', null, n))) : null,
+    ...choices.map((c) => el('div', 'panel cond',
+      el('span', null, parts.length > 1 ? `${c.name}: meet one of these uses` : 'Meet one of these uses'),
+      ...c.uses.flatMap((use, i) => [i ? el('span', null, 'or') : null, el('b', null, use)]))),
+    ...excluded.map((line) => el('p', 'why', line)));
   const fromPhoto = origin !== 'photo' ? null : el('p', 'warn', missing.length
     ? `The box lists ${missing.join(', ')}, which is not in this entry. It may be a different medicine.`
     : 'Found from a photo. Check the name, strength and ingredients against your box.');
