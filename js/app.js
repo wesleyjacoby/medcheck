@@ -36,9 +36,8 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 17; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 18; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
-const PHOTO = false; // photo of the box is switched off for now
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
 let origin = 'search'; // where the back button on a result returns to
@@ -389,7 +388,7 @@ function renderLinks() {
   document.querySelector('.links').replaceChildren(el('ul', 'tiles',
     tile('cupboard', 'My cupboard', count ? `${count} changed since you saved ${count > 1 ? 'them' : 'it'}` : null, 'cupboard'),
     tile('log', 'Medication log', null, 'log')),
-    ...(PHOTO ? [textButton(photoKey() ? 'Photo key' : 'Photo key, needed to use a photo', () => navigate(() => open_('setup')))] : []));
+    textButton(photoKey() ? 'Photo key' : 'Photo key, needed to use a photo', () => navigate(() => open_('setup'))));
 }
 
 function renderCupboard() {
@@ -475,7 +474,6 @@ function start(loaded) {
 
 $('version').textContent = `Version ${VERSION}.`;
 $('shoot').prepend(icon('camera'));
-$('shoot').hidden = !PHOTO;
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show the pressed state
 $('q').addEventListener('input', renderList);
 $('clear').onclick = () => forget();

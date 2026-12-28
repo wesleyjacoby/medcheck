@@ -128,7 +128,6 @@ Built 2026-12-26: earliest fly time, My cupboard, medication log, same-group alt
 - Alternatives skip "Others" groups and "Coughs and cold".
 
 Photo of the box (built 2026-12-26, not yet tried with a real key):
-- Switched off on 2026-12-28 until the API key question is settled: PHOTO in js/app.js.
 - Claude Haiku 5.5 reads the name, ingredients, strength and form. The owner's API key is typed into each
   phone (localStorage) and never committed. Needs signal; the rest works offline.
 - It only suggests entries, shown without status. The pilot taps one before seeing a result.
