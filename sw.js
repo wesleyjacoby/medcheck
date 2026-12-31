@@ -1,6 +1,6 @@
 // Network first, cached copy when offline.
-const CACHE = 'medcheck-v18';
-const FILES = ['./', 'index.html', 'styles.css', 'js/app.js', 'js/rules.js', 'js/vault.js', 'js/waits.js', 'js/store.js', 'js/photo.js', 'manifest.webmanifest', 'icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'data/sample.json',
+const CACHE = 'medcheck-v19';
+const FILES = ['./', 'index.html', 'terms.html', 'styles.css', 'js/app.js', 'js/rules.js', 'js/vault.js', 'js/waits.js', 'js/store.js', 'js/photo.js', 'js/terms.js', 'manifest.webmanifest', 'icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'data/sample.json',
   'fonts/atkinson-hyperlegible-next-latin.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext.woff2'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {

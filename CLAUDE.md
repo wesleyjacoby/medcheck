@@ -141,3 +141,9 @@ typing, reduced motion keeps fades only.
 - An "Ask DAME" result says why (askReasons in js/rules.js). It explains and never changes a status.
 
 Dropped: barcode scan.
+
+## Terms of use (built 2026-12-31)
+- js/terms.js holds the accept screen wording, terms.html the full terms (both owner approved). Accepted
+  once per device, before search. Raise TERMS_VERSION when either wording changes.
+- It says no DAME or pharmacist has checked the app. Change that line if one does.
+- Not yet checked by an attorney. Passphrase sharing: see private/disclaimer-notes.md (not in git).

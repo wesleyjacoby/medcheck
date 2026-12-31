@@ -91,6 +91,12 @@ footer { margin-top:auto; padding-top:28px; color:var(--dim); font-size:13px; te
 .tile small { display:block; font-size:13px; font-weight:400; color:var(--dim); margin-top:2px; }
 .links > .link { display:block; margin:8px auto 0; }
 .spaced { margin-top:16px; }
+.points { margin-top:16px; padding-left:20px; }
+.points li + li { margin-top:8px; }
+.page { display:block; width:fit-content; margin:8px auto 0; line-height:44px; color:inherit; }
+.doc p a { color:inherit; }
+.doc h2 { font-size:17px; color:var(--ink); margin-bottom:0; }
+.doc .points { margin-top:4px; }
 .aside { margin-top:8px; }
 .card { background:var(--soft); border-radius:20px; padding:2px 16px 16px; margin-top:10px; }
 .card label { margin-top:12px; }

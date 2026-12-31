@@ -1,4 +1,4 @@
-{ "name": "Fit to fly?", "short_name": "Medcheck", "start_url": "./", "display": "standalone",
+{ "name": "Fit to fly?", "short_name": "Fit to fly?", "start_url": "./", "display": "standalone",
   "background_color": "#ffffff", "theme_color": "#ffffff",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

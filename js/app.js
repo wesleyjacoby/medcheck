@@ -1,6 +1,7 @@
 import { MATCH_LIMIT, PhotoError, matchBox, readBox, shrink } from './photo.js';
 import { LABEL, SEARCH_LIMIT, alternatives, askReasons, dataIsOld, productKey, productResult, search, signature } from './rules.js';
 import { createStore } from './store.js';
+import { INTRO, LIABILITY, POINTS, accept, hasAccepted } from './terms.js';
 import { flyTimes } from './waits.js';
 import { openSaved, unlock } from './vault.js';
 
@@ -36,16 +37,18 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 18; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 19; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
 const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
 let data;
+let agreed = false; // no screen with medicines on it is shown until this is true
 let origin = 'search'; // where the back button on a result returns to
 // Reading localStorage itself can throw when storage is blocked.
-const store = createStore({ getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) });
+const device = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) };
+const store = createStore(device);
 
 function show(id) {
-  for (const s of ['loading', 'unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup']) $(s).hidden = s !== id;
+  for (const s of ['loading', 'unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup', 'terms']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
 
@@ -67,7 +70,7 @@ function home() {
   show('search');
 }
 addEventListener('popstate', (e) => {
-  if (!data) return;
+  if (!data || !agreed) return;
   $('clearLog').close(); // the phone's back button must not leave the question open
   depth = views[e.state] ? e.state : 0;
   if (depth) views[depth]();
@@ -388,7 +391,8 @@ function renderLinks() {
   document.querySelector('.links').replaceChildren(el('ul', 'tiles',
     tile('cupboard', 'My cupboard', count ? `${count} changed since you saved ${count > 1 ? 'them' : 'it'}` : null, 'cupboard'),
     tile('log', 'Medication log', null, 'log')),
-    textButton(photoKey() ? 'Photo key' : 'Photo key, needed to use a photo', () => navigate(() => open_('setup'))));
+    textButton(photoKey() ? 'Photo key' : 'Photo key, needed to use a photo', () => navigate(() => open_('setup'))),
+    termsLink('Terms of use'));
 }
 
 function renderCupboard() {
@@ -423,6 +427,28 @@ function renderLog() {
       $('clearLog').returnValue = ''; // or Esc would repeat the last choice
       $('clearLog').showModal();
     }, 'secondary') : '');
+}
+
+const termsLink = (label) => {
+  const link = el('a', 'link page', label);
+  link.href = 'terms.html';
+  return link;
+};
+
+// Shown before first use. The full terms are in terms.html.
+function renderTerms() {
+  $('terms').replaceChildren(
+    el('h1', null, 'Before you use this'),
+    el('p', 'spaced', INTRO),
+    el('ul', 'points', ...POINTS.map((point) => el('li', null, point))),
+    el('p', 'spaced', LIABILITY),
+    el('p', 'spaced', 'By accepting, you agree to the full terms of use.'),
+    termsLink('Read the full terms'),
+    textButton('I understand and accept', () => {
+      accept(device);
+      agreed = true;
+      home();
+    }, 'primary'));
 }
 
 function open_(screen) {
@@ -468,8 +494,12 @@ function start(loaded) {
   $('banner').hidden = !data.meta.sample;
   $('stale').hidden = !dataIsOld(data.meta.date);
   $('meta').textContent = `${data.meta.rules}. Medicine data dated ${data.meta.date}.`;
-  renderList();
-  show('search');
+  agreed = hasAccepted(device);
+  if (agreed) home();
+  else {
+    renderTerms();
+    show('terms');
+  }
 }
 
 $('version').textContent = `Version ${VERSION}.`;
