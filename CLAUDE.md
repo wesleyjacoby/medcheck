@@ -127,9 +127,11 @@ Built 2026-12-26: earliest fly time, My cupboard, medication log, same-group alt
 - Cupboard and log are in localStorage on the device only. No sync.
 - Alternatives skip "Others" groups and "Coughs and cold".
 
-Photo of the box (built 2026-12-26, not yet tried with a real key):
-- Claude Haiku 5.5 reads the name, ingredients, strength and form. The owner's API key is typed into each
-  phone (localStorage) and never committed. Needs signal; the rest works offline.
+Photo of the box (built 2026-12-26; owner tested it, it reads well):
+- Claude Haiku 5.5 reads the name, ingredients, strength and form. Needs signal; the rest works offline.
+- Free for pilots (changed 2026-12-31): goes through the owner's Cloudflare Worker (worker/README.md),
+  limited to 20 a day per phone and 100 a day in total. The API key is only in the Worker. The token
+  for the Worker is private/photo-token, put into the encrypted data by build-data.mjs. No pay option.
 - It only suggests entries, shown without status. The pilot taps one before seeing a result.
 - If the box lists an ingredient the tapped entry lacks, the result is "Ask DAME" (or stays "Not
   acceptable"), and it cannot be saved or logged.

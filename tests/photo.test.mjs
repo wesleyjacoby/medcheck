@@ -45,7 +45,7 @@ const answer = (value, stop = 'end_turn') => ({ stop_reason: stop,
   content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: JSON.stringify(value) }] });
 
 test('reads the reply past any thinking block', async () => {
-  const read = await readBox('k', 'abc', reply(answer(box(' Dolor ', ['Paracetamol', '']))));
+  const read = await readBox('k', 'd', 'abc', reply(answer(box(' Dolor ', ['Paracetamol', '']))));
   assert.deepEqual(read, box('Dolor', ['Paracetamol']));
   assert.equal(buildRequest('abc').model, MODEL);
 });
@@ -57,6 +57,7 @@ test('anything short of a clean reading is an error', async () => {
     reply(answer(box(''))),
     reply({ stop_reason: 'end_turn', content: [] }),
     reply({}, false, 401),
+    reply({ limit: 'device' }, false, 429),
     async () => { throw new TypeError('offline'); },
-  ]) await assert.rejects(readBox('k', 'abc', fetchFn), PhotoError);
+  ]) await assert.rejects(readBox('k', 'd', 'abc', fetchFn), PhotoError);
 });

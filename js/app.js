@@ -37,9 +37,10 @@ const LINE = {
   wait: 'Do not fly until the stated wait has passed.',
   ok: 'No wait or condition stated.',
 };
-const VERSION = 19; // raise together with CACHE in sw.js; a test checks they match
+const VERSION = 20; // raise together with CACHE in sw.js; a test checks they match
 const RECENT = 'medcheck-recent';
-const API_KEY = 'medcheck-apikey'; // the owner's own key, typed into this phone only
+const DEVICE = 'medcheck-device'; // a random number, only for the daily photo limit
+const PHOTO_SEEN = 'medcheck-photo-intro';
 let data;
 let agreed = false; // no screen with medicines on it is shown until this is true
 let origin = 'search'; // where the back button on a result returns to
@@ -48,7 +49,7 @@ const device = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => loc
 const store = createStore(device);
 
 function show(id) {
-  for (const s of ['loading', 'unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'setup', 'terms']) $(s).hidden = s !== id;
+  for (const s of ['loading', 'unlock', 'search', 'detail', 'cupboard', 'log', 'photo', 'terms']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
 
@@ -296,37 +297,31 @@ const productItem = (p) => item(p.name, p.form ?? '', productResult(data, p),
   data.products.filter((other) => other.name === p.name).length > 1);
 const missingItem = (name, form, title, from) => item(title ?? name, form, { status: 'ask', parts: [], waits: [] }, false, from);
 
-const photoKey = () => {
-  try { return localStorage.getItem(API_KEY) ?? ''; }
-  catch { return ''; }
-};
+// Kept for the session only if storage is blocked.
+let device_;
+function deviceId() {
+  try { device_ ??= localStorage.getItem(DEVICE); }
+  catch { /* storage blocked */ }
+  if (!device_) {
+    device_ = crypto.randomUUID();
+    try { localStorage.setItem(DEVICE, device_); }
+    catch { /* storage blocked */ }
+  }
+  return device_;
+}
 
-function renderSetup(message = '') {
-  const input = el('input');
-  input.id = 'apikey';
-  input.type = 'password';
-  input.autocomplete = 'off';
-  const label = el('label', null, photoKey() ? 'Replace the key' : 'Anthropic API key');
-  label.htmlFor = input.id;
-  const said = el('p', 'warn', message);
-  said.setAttribute('role', 'status');
-  const form = el('form', 'card spaced', label, input, el('button', 'primary', 'Save on this phone'), said);
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const value = input.value.trim();
-    if (!value) { said.textContent = 'Paste or type the key first.'; return; }
-    try { localStorage.setItem(API_KEY, value); }
-    catch { said.textContent = NOT_SAVED; return; }
-    goBack();
-  };
-  $('setup').replaceChildren(backButton('Search', goBack), el('h1', null, 'Photo key'),
-    el('p', 'spaced', 'Reading a box uses your own Anthropic API key. It is kept on this phone only and costs a fraction of a US cent per photo. Set a monthly spend limit on the account.'),
-    el('p', 'spaced', 'The photo is sent to Anthropic to be read. Photograph the box, not a pharmacy label with your name on it.'),
-    form,
-    photoKey() ? textButton('Remove the key from this phone', () => {
-      localStorage.removeItem(API_KEY);
-      renderSetup('Key removed.');
-    }, 'secondary') : '');
+const PHOTO_WARNING = 'Photograph the box, not a pharmacy label with your name on it.';
+
+// Shown before the first photo on this phone.
+function photoIntro() {
+  $('photo').replaceChildren(backButton('Search', goBack), el('h1', null, 'Photo of the box'),
+    el('p', 'spaced', 'The photo is sent to Anthropic, through my server, to be read. It needs signal.'),
+    el('p', 'spaced', PHOTO_WARNING),
+    textButton('Take photo', () => {
+      try { localStorage.setItem(PHOTO_SEEN, '1'); }
+      catch { /* storage blocked: shown again next time */ }
+      $('camera').click();
+    }, 'primary'));
 }
 
 // Suggestions carry no status: the pilot picks the entry that matches the box first.
@@ -349,7 +344,8 @@ function suggestion({ product, missing }) {
 function photoScreen(...content) {
   $('photo').replaceChildren(backButton('Search', goBack), el('h1', null, 'Photo of the box'),
     ...content,
-    textButton('Take another photo', () => $('camera').click(), 'secondary'));
+    textButton('Take another photo', () => $('camera').click(), 'secondary'),
+    el('p', 'dim aside', PHOTO_WARNING));
 }
 
 let reading = 0; // only the latest photo may write to the screen
@@ -360,7 +356,7 @@ async function readPhoto(file) {
   photoScreen(said);
   if ($('photo').hidden) navigate(() => show('photo'));
   try {
-    const box = await readBox(photoKey(), await shrink(file));
+    const box = await readBox(data.meta.photoToken, deviceId(), await shrink(file));
     if (mine !== reading) return;
     const { matches, total } = matchBox(data, box);
     const read = el('div', 'card read',
@@ -391,7 +387,6 @@ function renderLinks() {
   document.querySelector('.links').replaceChildren(el('ul', 'tiles',
     tile('cupboard', 'My cupboard', count ? `${count} changed since you saved ${count > 1 ? 'them' : 'it'}` : null, 'cupboard'),
     tile('log', 'Medication log', null, 'log')),
-    textButton(photoKey() ? 'Photo key' : 'Photo key, needed to use a photo', () => navigate(() => open_('setup'))),
     termsLink('Terms of use'));
 }
 
@@ -455,7 +450,6 @@ function open_(screen) {
   origin = screen;
   if (screen === 'cupboard') renderCupboard();
   else if (screen === 'log') renderLog();
-  else if (screen === 'setup') renderSetup();
   show(screen);
 }
 
@@ -492,6 +486,7 @@ function start(loaded) {
   data = loaded;
   history.replaceState(0, ''); // a reload starts again at the search screen
   $('banner').hidden = !data.meta.sample;
+  $('shoot').hidden = !data.meta.photoToken;
   $('stale').hidden = !dataIsOld(data.meta.date);
   $('meta').textContent = `${data.meta.rules}. Medicine data dated ${data.meta.date}.`;
   agreed = hasAccepted(device);
@@ -512,7 +507,13 @@ $('clearLog').onclose = () => {
 };
 // The form fills the card, so a tap that lands on the dialog itself is outside it.
 $('clearLog').onclick = (e) => { if (e.target === $('clearLog')) $('clearLog').close(); };
-$('shoot').onclick = () => (photoKey() ? $('camera').click() : navigate(() => open_('setup')));
+$('shoot').onclick = () => {
+  let seen = false;
+  try { seen = localStorage.getItem(PHOTO_SEEN) === '1'; }
+  catch { /* storage blocked: show the warning */ }
+  if (seen) $('camera').click();
+  else navigate(() => { photoIntro(); show('photo'); });
+};
 $('camera').onchange = () => {
   const [file] = $('camera').files;
   $('camera').value = ''; // so the same photo can be chosen again
@@ -520,6 +521,9 @@ $('camera').onchange = () => {
 };
 
 async function boot() {
+  // Earlier versions kept the owner's own API key on the phone. It is no longer used.
+  try { localStorage.removeItem('medcheck-apikey'); }
+  catch { /* storage blocked: nothing was stored */ }
   const res = await fetch('data/meds.enc');
   if (res.status === 404) return start(await (await fetch('data/sample.json')).json());
   if (!res.ok) throw new Error('Could not load the data.');

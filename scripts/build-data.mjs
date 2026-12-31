@@ -120,8 +120,10 @@ for (const row of register) {
 const list = [...products.values()].sort((a, b) => a.name.localeCompare(b.name));
 const used = new Set(list.flatMap((p) => p.ingredients));
 const date = statSync(`private/sahpra/${pages[0]}`).mtime.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// Lets unlocked copies of the app use the photo service (worker/). Without it the camera is hidden.
+const photoToken = existsSync('private/photo-token') ? readFileSync('private/photo-token', 'utf8').trim() : undefined;
 writeFileSync('private/meds.json', JSON.stringify({
-  meta: { rules: table.meta.rules, date },
+  meta: { rules: table.meta.rules, date, photoToken },
   ingredients: Object.fromEntries(Object.entries(ingredients).filter(([id]) => used.has(id))),
   products: list,
 }));

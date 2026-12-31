@@ -1,7 +1,7 @@
 // What a pilot accepts before using the app. Acceptance is kept on this device only.
 // The full terms are in terms.html. Raise TERMS_VERSION when either wording changes, so that everyone
 // is asked again.
-export const TERMS_VERSION = 1;
+export const TERMS_VERSION = 2;
 const KEY = 'medcheck-terms';
 
 export const INTRO = 'This is a free reference tool made by Wesley Jacoby. It is not connected to or approved by the SACAA or SAHPRA.';

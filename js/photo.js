@@ -6,6 +6,8 @@ import { productKey } from './rules.js';
 
 export const MODEL = 'claude-haiku-5-5';
 export const MATCH_LIMIT = 8;
+// The owner's photo service (worker/). The token for it is inside the encrypted data.
+export const PHOTO_URL = 'https://medcheck-photo.wesleyjacoby.com';
 const LONG_EDGE = 1568;
 
 export class PhotoError extends Error {}
@@ -43,32 +45,29 @@ export const buildRequest = (jpegBase64) => ({
 });
 
 const HTTP_ERRORS = {
-  401: 'The API key was not accepted. Check it under Photo key.',
-  402: 'The API account has no credit.',
-  403: 'The API key is not allowed to do this.',
+  401: 'The photo service did not accept this copy of the app. Close and reopen it with signal, or type the name instead.',
   413: 'That photo is too large.',
-  429: 'Too many requests, or the spend limit is reached. Try again later.',
+};
+const LIMITS = {
+  device: "You have used today's photos on this phone. Type the name instead.",
+  total: 'The photo service has reached its limit for today. Type the name instead.',
 };
 const UNREADABLE = 'Could not read the box. Try again, closer and in good light, or type the name.';
 
-export async function readBox(key, jpegBase64, fetchFn = fetch) {
+export async function readBox(token, device, jpegBase64, fetchFn = fetch) {
   let res;
   try {
-    res = await fetchFn('https://api.anthropic.com/v1/messages', {
+    res = await fetchFn(PHOTO_URL, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2026-10-21',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify(buildRequest(jpegBase64)),
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+      body: JSON.stringify({ image: jpegBase64, device }),
     });
   } catch {
-    throw new PhotoError('Could not reach the service. A photo needs signal. Type the name instead.');
+    throw new PhotoError('Could not reach the photo service. A photo needs signal. Type the name instead.');
   }
   if (!res.ok) {
-    throw new PhotoError(HTTP_ERRORS[res.status] ?? `The service did not answer properly (error ${res.status}). Type the name instead.`);
+    const limit = res.status === 429 ? (await res.json().catch(() => null))?.limit : null;
+    throw new PhotoError(LIMITS[limit] ?? HTTP_ERRORS[res.status] ?? `The photo service did not answer properly (error ${res.status}). Type the name instead.`);
   }
   let box;
   try {
